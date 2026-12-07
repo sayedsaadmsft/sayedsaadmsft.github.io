@@ -81,9 +81,9 @@ a:hover { text-decoration-thickness: 2px; }
 nav { display: flex; gap: 8px 24px; flex-wrap: wrap; }
 nav a { display: inline-flex; align-items: center; min-height: 44px; color: var(--cp-text-soft); font-size: .875rem; text-decoration: none; }
 nav a:hover { color: var(--cp-accent); }
-.hero { padding: 72px 0 64px; max-width: 880px; }
+.hero { padding: 40px 0 48px; max-width: 880px; }
 .eyebrow { color: var(--cp-accent); text-transform: uppercase; font-size: .75rem; font-weight: 700; letter-spacing: .14em; margin: 0 0 20px; }
-h1 { font-size: clamp(2.75rem, 7vw, 5rem); line-height: 1.08; letter-spacing: -.045em; margin: 0 0 28px; font-weight: 700; }
+h1 { font-size: clamp(2rem, 5vw, 3.5rem); line-height: 1.08; letter-spacing: -.045em; margin: 0 0 28px; font-weight: 700; }
 h1 span { color: var(--cp-accent); }
 .lead { max-width: 740px; color: var(--cp-text-soft); font-size: 1.1875rem; margin: 0 0 28px; }
 .button { display: inline-flex; justify-content: center; align-items: center; min-height: 48px; padding: 12px 20px; border-radius: .625rem; color: var(--cp-accent-fg); background: var(--cp-accent); text-decoration: none; font-weight: 650; }
@@ -116,6 +116,40 @@ h3 a:hover { color: var(--cp-accent); text-decoration: underline; }
 .about nav a { color: var(--cp-link); text-decoration: underline; }
 footer { padding: 28px 0 36px; border-top: 1px solid var(--cp-border); color: var(--cp-text-soft); font-size: .8125rem; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 footer p { margin: 0; }
+.workflow { padding: 36px 0 40px; }
+.workflow > p { max-width: 880px; }
+.workflow .eyebrow { margin-bottom: 12px; }
+.workflow h2 { font-size: clamp(1.75rem, 4vw, 2.5rem); margin-bottom: 12px; }
+.workflow-diagram { margin: 24px 0 0; }
+.phase { position: relative; background: var(--cp-bg-elevated); border: 1px solid var(--cp-border); border-radius: 16px; padding: 20px; }
+.phase + .phase { margin-top: 36px; }
+.phase + .phase::before { content: "\2193"; position: absolute; top: -34px; left: calc(50% - 8px); line-height: 32px; color: var(--cp-accent); font-size: 1.5rem; }
+.phase-heading { color: var(--cp-accent); text-transform: uppercase; letter-spacing: .08em; font-size: .75rem; margin: 0 0 16px; }
+.steps { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 28px; }
+.step { position: relative; padding: 16px; background: var(--cp-surface); border: 1px solid var(--cp-border); border-radius: .625rem; }
+.step:not(:last-child)::after { content: "\2192"; position: absolute; right: -24px; top: calc(50% - 16px); color: var(--cp-accent); font-size: 1.25rem; }
+.step-num { display: block; color: var(--cp-accent); font-weight: 700; font-size: .75rem; margin-bottom: 8px; }
+.step h4 { font-size: 1rem; margin: 0 0 8px; line-height: 1.35; }
+.step p { color: var(--cp-text-soft); font-size: .875rem; line-height: 1.5; margin: 0; }
+.step.gate { border: 2px solid var(--cp-accent); background: var(--cp-accent-soft); }
+.feedback { margin-top: 20px; border: 1px dashed var(--cp-accent); border-radius: .625rem; padding: 16px 20px; background: var(--cp-accent-soft); font-size: .875rem; }
+.feedback a { display: inline-flex; align-items: center; min-height: 44px; }
+.guardrails { margin-top: 16px; padding: 20px; border-left: 3px solid var(--cp-accent); background: var(--cp-surface); }
+.guardrails h3 { font-size: 1rem; margin-bottom: 12px; }
+.guardrails ul { margin: 0; padding-left: 20px; display: grid; gap: 8px; color: var(--cp-text-soft); font-size: .875rem; }
+figcaption { margin-top: 16px; color: var(--cp-text-soft); font-size: .8125rem; }
+.learning-intro { max-width: 800px; color: var(--cp-text-soft); }
+.course-list { padding: 0; margin: 24px 0; list-style: none; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+.course { border: 1px solid var(--cp-border); border-radius: .625rem; background: var(--cp-surface); }
+.course a { display: grid; grid-template-columns: 32px minmax(0,1fr); gap: 8px 12px; padding: 20px; min-height: 100%; text-decoration: none; color: var(--cp-text); }
+.course a:hover { background: var(--cp-accent-soft); border-radius: .625rem; }
+.course a:hover strong { text-decoration: underline; text-underline-offset: 4px; }
+.course-num { color: var(--cp-accent); font-size: .875rem; font-variant-numeric: tabular-nums; }
+.course strong { display: block; font-size: 1rem; line-height: 1.4; }
+.course small { display: block; color: var(--cp-text-soft); font-size: .8125rem; margin-top: 8px; }
+.source-note { padding: 16px 20px; background: var(--cp-bg-elevated); border: 1px solid var(--cp-border); border-radius: .625rem; font-size: .875rem; color: var(--cp-text-soft); }
+.source-note p { margin: 0 0 8px; }
+.source-note p:last-child { margin-bottom: 0; }
 @media (max-width: 760px) {
   .wrap { padding: 0 20px; }
   .topbar { min-height: 88px; flex-wrap: wrap; gap: 0 16px; padding: 16px 0; }
@@ -127,6 +161,10 @@ footer p { margin: 0; }
   .about { grid-template-columns: minmax(0,1fr); gap: 20px; }
   .section-top { flex-wrap: wrap; gap: 8px; }
   .upcoming { padding: 20px; align-items: flex-start; flex-direction: column; gap: 16px; }
+  .steps, .course-list { grid-template-columns: minmax(0,1fr); }
+  .step:not(:last-child)::after { content: "\2193"; top: auto; bottom: -27px; left: calc(50% - 8px); right: auto; }
+  .phase { padding: 16px; }
+  .workflow { padding-top: 28px; }
 }
 @media (max-width: 380px) {
   .wrap { padding: 0 16px; }
@@ -140,14 +178,84 @@ footer p { margin: 0; }
 <div class="wrap">
   <header class="topbar">
     <a class="brand" href="index.html" aria-current="page">Sayed Saad</a>
-    <nav aria-label="Main navigation"><a href="#projects">Projects</a><a href="#approach">Approach</a><a href="#about">About</a><a href="https://github.com/sayedsaadmsft">GitHub</a></nav>
+    <nav aria-label="Main navigation"><a href="#fde-workflow">FDE workflow</a><a href="#fde-learning">Learn FDE</a><a href="#projects">Projects</a><a href="#about">About</a><a href="https://github.com/sayedsaadmsft">GitHub</a></nav>
   </header>
   <main id="main" tabindex="-1">
+    <section id="fde-workflow" class="workflow" aria-labelledby="workflow-heading">
+      <p class="eyebrow">Forward deployed engineering / From problem to production</p>
+      <h2 id="workflow-heading">What does an FDE actually do?</h2>
+      <p class="learning-intro">Work alongside the customer to discover the right problem, build a useful solution, and get it safely into their production environment. Read each phase left to right, then move down. On mobile, follow the steps from top to bottom.</p>
+      <figure class="workflow-diagram" aria-labelledby="workflow-heading" aria-describedby="workflow-caption">
+        <div class="phase">
+          <h3 class="phase-heading">Phase 1 / Understand together</h3>
+          <ol class="steps" aria-label="Discovery steps">
+            <li class="step"><span class="step-num" aria-hidden="true">01</span><h4>Discover the problem</h4><p>Listen to users and stakeholders. Observe today's workflow and name the pain worth solving.</p></li>
+            <li class="step"><span class="step-num" aria-hidden="true">02</span><h4>Define success</h4><p>Agree on a baseline, a measurable improvement, and who decides whether it is useful.</p></li>
+            <li class="step"><span class="step-num" aria-hidden="true">03</span><h4>Map the constraints</h4><p>Check data/privacy, identity, existing systems and integrations, budget, latency, and ownership.</p></li>
+          </ol>
+        </div>
+        <div class="phase">
+          <h3 class="phase-heading">Phase 2 / Test a small, safe idea</h3>
+          <ol class="steps" start="4" aria-label="Planning and prototyping steps">
+            <li class="step"><span class="step-num" aria-hidden="true">04</span><h4>Assess feasibility &amp; threats</h4><p>Test risky assumptions. Identify who or what could cause harm, and choose controls with the right experts.</p></li>
+            <li class="step"><span class="step-num" aria-hidden="true">05</span><h4>Design a scoped plan</h4><p>Sketch the data and tool flow. Set a small first release, acceptance criteria, owners, and non-goals.</p></li>
+            <li class="step" id="workflow-prototype"><span class="step-num" aria-hidden="true">06</span><h4>Prototype with safe data</h4><p>Prove one end-to-end path using synthetic or approved data. Keep sensitive data out of uncontrolled demos.</p></li>
+          </ol>
+        </div>
+        <div class="phase">
+          <h3 class="phase-heading">Phase 3 / Co-build, evaluate, and earn release readiness</h3>
+          <ol class="steps" start="7" aria-label="Integration and readiness steps">
+            <li class="step"><span class="step-num" aria-hidden="true">07</span><h4>Co-build &amp; integrate</h4><p>Work with customer engineers. Connect real systems through scoped, authorized interfaces and repeatable tests.</p></li>
+            <li class="step"><span class="step-num" aria-hidden="true">08</span><h4>Evaluate &amp; get feedback</h4><p>Check quality, security, cost, and latency. Watch users try it; revise the design or prototype when evidence says to.</p></li>
+            <li class="step gate"><span class="step-num" aria-hidden="true">09 / PRODUCTION READINESS GATE</span><h4>Harden before release</h4><p>Pass agreed quality and security checks. Confirm accountable approval, monitoring, support ownership, and a tested rollback. Not ready? Do not deploy.</p></li>
+          </ol>
+        </div>
+        <div class="phase">
+          <h3 class="phase-heading">Phase 4 / Deliver, own, and learn</h3>
+          <ol class="steps" start="10" aria-label="Production and learning steps">
+            <li class="step"><span class="step-num" aria-hidden="true">10</span><h4>Deploy in stages</h4><p>Release a limited slice to customer production. Monitor real behavior; pause or roll back if agreed limits fail.</p></li>
+            <li class="step"><span class="step-num" aria-hidden="true">11</span><h4>Operate &amp; hand off</h4><p>Train the receiving team. Transfer runbooks, access ownership, incident paths, and the remaining backlog.</p></li>
+            <li class="step"><span class="step-num" aria-hidden="true">12</span><h4>Measure &amp; reuse learning</h4><p>Compare outcomes to the baseline. Improve adoption and extract reusable patterns without customer data or secrets.</p></li>
+          </ol>
+        </div>
+        <div class="feedback"><strong>Feedback loop, not a waterfall:</strong> customer feedback, failed checks, or production evidence can send the team back to discovery, scope, or the prototype. Re-run the readiness gate after meaningful changes. <a href="#workflow-prototype">Return to prototype and iterate</a></div>
+        <div class="guardrails">
+          <h3>Customer collaboration and security run through every phase</h3>
+          <ul>
+            <li>Use least privilege; enforce authorization whenever a tool or service accesses data or takes action.</li>
+            <li>For consequential actions, require human approval of the exact action, then recheck permissions and current state before execution.</li>
+            <li>Review decisions with customer and security owners. Prompt instructions alone are not a security boundary.</li>
+          </ul>
+        </div>
+        <figcaption id="workflow-caption">An original, general FDE workflow for learning and discussion, not an official Anthropic process or curriculum. The numbered HTML lists are the diagram's accessible text equivalent.</figcaption>
+      </figure>
+    </section>
     <section class="hero" aria-labelledby="intro-heading">
       <p class="eyebrow">Learning in public / Building with Copilot</p>
       <h1 id="intro-heading">Learn something.<br>Apply it.<br><span>Build what's next.</span></h1>
       <p class="lead">I'm Sayed Saad. This is a home for sharing how Copilot helps us learn, apply that learning to real problems, and move faster without skipping the thinking.</p>
       <a class="button" href="#projects">Explore the projects</a>
+    </section>
+    <section id="fde-learning" class="section" aria-labelledby="learning-heading">
+      <div class="section-top"><h2 id="learning-heading">Learn FDE, step by step</h2><p class="quiet">11 path entries / Official source order</p></div>
+      <p class="learning-intro">Follow the <a href="https://anthropic-partners.skilljar.com/path/claude-fde">Claude Forward Deployed Engineer learning path</a>. These direct links follow its numbered sequence: foundations first, then building, then customer delivery. Entry 4 is an Academy tutorial rather than a standalone course.</p>
+      <ol class="course-list" aria-label="Official Claude FDE path entries in source order">
+        <li class="course"><a href="https://academy.claude.com/courses/ai-capabilities-and-limitations"><span class="course-num" aria-hidden="true">01</span><span><strong>AI Capabilities and Limitations</strong><small>Claude Academy / Core</small></span></a></li>
+        <li class="course"><a href="https://anthropic-partners.skilljar.com/ai-fluency-for-builders"><span class="course-num" aria-hidden="true">02</span><span><strong>AI Fluency for Builders</strong><small>Partner Academy / Core</small></span></a></li>
+        <li class="course"><a href="https://anthropic-partners.skilljar.com/claude-platform-model-foundations"><span class="course-num" aria-hidden="true">03</span><span><strong>Claude Platform and Model Foundations</strong><small>Partner Academy / Core</small></span></a></li>
+        <li class="course"><a href="https://academy.claude.com/tutorials/choosing-a-claude-model-for-work"><span class="course-num" aria-hidden="true">04</span><span><strong>Choosing the right Claude model</strong><small>Claude Academy / Core tutorial. Now titled "Choosing a Claude model for work" at the destination.</small></span></a></li>
+        <li class="course"><a href="https://anthropic-partners.skilljar.com/claude-platform-101"><span class="course-num" aria-hidden="true">05</span><span><strong>Claude Platform 101</strong><small>Partner Academy / Building</small></span></a></li>
+        <li class="course"><a href="https://anthropic-partners.skilljar.com/claude-code-101"><span class="course-num" aria-hidden="true">06</span><span><strong>Claude Code 101</strong><small>Partner Academy / Building</small></span></a></li>
+        <li class="course"><a href="https://anthropic-partners.skilljar.com/claude-code-in-action"><span class="course-num" aria-hidden="true">07</span><span><strong>Claude Code in action</strong><small>Partner Academy / Building</small></span></a></li>
+        <li class="course"><a href="https://anthropic-partners.skilljar.com/introduction-to-model-context-protocol"><span class="course-num" aria-hidden="true">08</span><span><strong>Introduction to Model Context Protocol</strong><small>Partner Academy / Building</small></span></a></li>
+        <li class="course"><a href="https://anthropic-partners.skilljar.com/introduction-to-agent-skills"><span class="course-num" aria-hidden="true">09</span><span><strong>Introduction to agent skills</strong><small>Partner Academy / Building</small></span></a></li>
+        <li class="course"><a href="https://anthropic-partners.skilljar.com/delivery-methodology"><span class="course-num" aria-hidden="true">10</span><span><strong>Delivery Methodology</strong><small>Partner Academy / Delivering the pilot</small></span></a></li>
+        <li class="course"><a href="https://anthropic-partners.skilljar.com/driving-enterprise-adoption-of-claude"><span class="course-num" aria-hidden="true">11</span><span><strong>Driving enterprise adoption of Claude</strong><small>Partner Academy / Delivering the pilot</small></span></a></li>
+      </ol>
+      <div class="source-note">
+        <p><strong>Source and verification:</strong> titles and order match the 11 numbered entries in the <a href="https://anthropic-partners.skilljar.com/path/claude-fde">official path's public curriculum</a>, verified <time datetime="2026-12-07">December 7, 2026</time>. Links use the destinations' canonical URLs; entry 4 uses its verified renamed destination. Course-page capitalization may differ from the path labels.</p>
+        <p><strong>Access:</strong> the partner path is for Claude Partner Network members; Skilljar registration/sign-in may be required to enroll or access lessons. Claude Academy offers separate sign-in for saved progress. These are external resources; no enrollment or completion is implied, and access rules can change.</p>
+      </div>
     </section>
     <section id="projects" class="section" aria-labelledby="projects-heading">
       <div class="section-top"><h2 id="projects-heading">Projects &amp; learning guides</h2><p class="quiet">One useful starting point. More to come.</p></div>

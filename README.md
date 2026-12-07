@@ -10,7 +10,7 @@ A personal learning and project hub about using Copilot to explore ideas, apply 
 
 ## Files and hosting
 
-- `index.html`: responsive personal homepage.
+- `index.html`: responsive personal homepage with an original 12-step FDE workflow and 11 ordered links from the official Claude FDE path (including one Academy tutorial). Course titles/order and canonical destinations were verified on December 7, 2026; external enrollment/access rules apply.
 - `fde-security.html`: self-contained interactive study guide.
 - `.nojekyll`: publish the static files without Jekyll processing.
 
