@@ -1,0 +1,886 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A concise, security-first interview practice guide for forward deployed software engineering: coding, system design, and customer conversations.">
+<link rel="icon" href="data:,">
+<title>FDE interview field guide</title>
+<script>
+  (() => {
+    const param = new URLSearchParams(window.location.search).get("clawpilotTheme");
+    const theme =
+      param || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    document.documentElement.setAttribute("data-theme", theme);
+  })();
+</script>
+<style>
+:root {
+  color-scheme: light;
+  --cp-bg: #f7f4ef;
+  --cp-bg-elevated: #fcfbf8;
+  --cp-surface: #ffffff;
+  --cp-surface-soft: #f5f5f5;
+  --cp-border: #dedede;
+  --cp-border-strong: #919191;
+  --cp-text: #242424;
+  --cp-text-muted: #5c5c5c;
+  --cp-text-soft: #6f6f6f;
+  --cp-accent: #b11f4b;
+  --cp-accent-hover: #9a1a41;
+  --cp-accent-soft: rgba(177, 31, 75, 0.08);
+  --cp-accent-fg: #ffffff;
+  --cp-success: #16a34a;
+  --cp-danger: #dc2626;
+  --cp-warning: #f59e0b;
+  --cp-link: #0078d4;
+  --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.12);
+  --cp-overlay: rgba(255, 255, 255, 0.8);
+  --cp-panel: rgba(255, 255, 255, 0.86);
+  --cp-panel-strong: rgba(255, 255, 255, 0.96);
+  --cp-sheen: rgba(255, 255, 255, 0.55);
+  --cp-highlight: rgba(177, 31, 75, 0.12);
+}
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --cp-bg: #3d3b3a;
+  --cp-bg-elevated: #343231;
+  --cp-surface: #292929;
+  --cp-surface-soft: #2e2e2e;
+  --cp-border: #474747;
+  --cp-border-strong: #5f5f5f;
+  --cp-text: #dedede;
+  --cp-text-muted: #919191;
+  --cp-text-soft: #b0b0b0;
+  --cp-accent: #fd8ea1;
+  --cp-accent-hover: #fb7b91;
+  --cp-accent-soft: rgba(253, 142, 161, 0.14);
+  --cp-accent-fg: #1a1a1a;
+  --cp-success: #4ade80;
+  --cp-danger: #f87171;
+  --cp-warning: #fbbf24;
+  --cp-link: #4da6ff;
+  --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.32);
+  --cp-overlay: rgba(41, 41, 41, 0.88);
+  --cp-panel: rgba(41, 41, 41, 0.72);
+  --cp-panel-strong: rgba(41, 41, 41, 0.96);
+  --cp-sheen: rgba(255, 255, 255, 0.04);
+  --cp-highlight: rgba(253, 142, 161, 0.12);
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: 24px; }
+body { margin: 0; background: var(--cp-bg); color: var(--cp-text); font: 16px/1.6 "Segoe UI", Aptos, Calibri, -apple-system, BlinkMacSystemFont, sans-serif; }
+a { color: var(--cp-link); text-underline-offset: 3px; overflow-wrap: anywhere; }
+button, input, select { font: inherit; }
+button, select, input { color: var(--cp-text); background: var(--cp-surface); border: 1px solid var(--cp-border-strong); border-radius: .625rem; min-height: 44px; }
+button { padding: 8px 16px; cursor: pointer; }
+button:hover { background: var(--cp-accent-soft); border-color: var(--cp-accent); }
+button.primary { background: var(--cp-accent); color: var(--cp-accent-fg); border-color: var(--cp-accent); }
+button.primary:hover { background: var(--cp-accent-hover); }
+:focus-visible { outline: 3px solid var(--cp-accent); outline-offset: 4px; }
+[hidden] { display: none !important; }
+h1, h2, h3, h4, p { margin-top: 0; }
+h1 { font-size: clamp(2rem, 4vw, 3.25rem); line-height: 1.12; letter-spacing: -.035em; margin-bottom: 20px; max-width: 800px; }
+h2 { font-size: clamp(1.5rem, 3vw, 2rem); line-height: 1.25; letter-spacing: -.02em; margin-bottom: 12px; }
+h3 { font-size: 1.125rem; line-height: 1.4; margin-bottom: 12px; }
+h4 { font-size: .875rem; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 8px; color: var(--cp-text-soft); }
+p { margin-bottom: 12px; }
+ul, ol { margin: 8px 0 16px; padding-left: 24px; }
+li { padding-left: 4px; margin-bottom: 8px; }
+.wrap { max-width: 1264px; margin: 0 auto; padding: 40px 32px; }
+.skip { position: absolute; left: 16px; top: -100px; padding: 12px 16px; background: var(--cp-surface); z-index: 5; }
+.skip:focus { top: 8px; }
+.eyebrow { color: var(--cp-accent); text-transform: uppercase; font-size: .75rem; font-weight: 700; letter-spacing: .14em; margin-bottom: 16px; }
+.mast { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 32px; }
+.mast .eyebrow { margin: 0; }
+.mast a { font-size: .875rem; min-height: 44px; display: inline-flex; align-items: center; }
+.mast-links { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+.intro { max-width: 760px; color: var(--cp-text-soft); font-size: 1.125rem; }
+.hero-bottom { display: flex; flex-wrap: wrap; gap: 12px 24px; margin: 24px 0 32px; padding-bottom: 28px; border-bottom: 1px solid var(--cp-border); font-size: .875rem; }
+.hero-bottom strong { color: var(--cp-accent); }
+.layout { display: grid; grid-template-columns: 236px minmax(0,1fr); gap: 32px; align-items: start; }
+.side { position: sticky; top: 24px; }
+.side-label { font-size: .75rem; text-transform: uppercase; letter-spacing: .08em; color: var(--cp-text-soft); font-weight: 700; }
+.nav { display: grid; gap: 8px; margin-bottom: 24px; }
+.nav a { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-radius: .625rem; border: 1px solid var(--cp-border); color: var(--cp-text); text-decoration: none; background: var(--cp-bg-elevated); line-height: 1.4; min-height: 56px; }
+.nav a[aria-current="page"] { border-color: var(--cp-accent); background: var(--cp-accent-soft); color: var(--cp-accent); font-weight: 700; }
+.nav small { font-size: .75rem; white-space: nowrap; }
+.side-note { padding: 16px; border-left: 3px solid var(--cp-accent); font-size: .875rem; background: var(--cp-bg-elevated); }
+.side-links { display: grid; gap: 4px; margin-top: 16px; }
+.side-links a { padding: 8px 0; font-size: .875rem; min-height: 44px; }
+.muted { color: var(--cp-text-soft); }
+.notice { border: 1px solid var(--cp-border); border-radius: .625rem; padding: 12px 16px; font-size: .875rem; background: var(--cp-bg-elevated); }
+.framework { padding: 20px; border: 1px solid var(--cp-border); background: var(--cp-surface); border-radius: 16px; margin: 20px 0 24px; }
+.framework ol { margin-bottom: 0; }
+.framework p:last-child { margin-bottom: 0; }
+.controls { padding: 20px; background: var(--cp-bg-elevated); border: 1px solid var(--cp-border); border-radius: 16px; margin-bottom: 20px; }
+.fields { display: grid; grid-template-columns: minmax(0, 1fr) 210px; gap: 16px; }
+label { display: block; font-size: .875rem; font-weight: 600; margin-bottom: 6px; }
+input, select { width: 100%; min-width: 0; padding: 10px 12px; }
+input::placeholder { color: var(--cp-text-soft); opacity: 1; }
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 16px; }
+.toolbar button { font-size: .875rem; }
+.result { margin: 0 0 0 auto; color: var(--cp-text-soft); font-size: .875rem; }
+.cards { display: grid; gap: 12px; }
+.card { border: 1px solid var(--cp-border); border-radius: 16px; background: var(--cp-surface); overflow: clip; }
+summary { cursor: pointer; }
+.card > summary { padding: 20px; list-style: none; display: grid; grid-template-columns: 36px minmax(0,1fr) 20px; gap: 12px; align-items: start; min-height: 88px; }
+.card > summary::-webkit-details-marker { display: none; }
+.number { color: var(--cp-accent); font-size: .875rem; padding-top: 3px; font-variant-numeric: tabular-nums; }
+.card-title { font-size: 1.0625rem; font-weight: 650; display: block; line-height: 1.45; }
+.meta { display: block; color: var(--cp-text-soft); font-size: .75rem; margin-top: 6px; }
+.chevron { color: var(--cp-accent); font-size: 1.25rem; line-height: 1.2; text-align: center; }
+.chevron::after { content: "+"; }
+.card[open] .chevron::after { content: "-"; }
+.card[open] > summary { border-bottom: 1px solid var(--cp-border); background: var(--cp-accent-soft); }
+.answer { padding: 20px 24px 24px; }
+.answer > :last-child { margin-bottom: 0; }
+.answer-label { color: var(--cp-accent); font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; font-weight: 700; margin-bottom: 16px; }
+.answer h4 { margin-top: 20px; }
+.answer .complexity { padding: 12px 16px; border: 1px solid var(--cp-border); border-radius: .625rem; background: var(--cp-surface-soft); }
+.security { border-left: 3px solid var(--cp-accent); padding: 12px 16px; margin: 20px 0; background: var(--cp-accent-soft); border-radius: 0 .625rem .625rem 0; }
+.security h4 { color: var(--cp-accent); margin: 0 0 8px; }
+.security ul { margin-bottom: 0; }
+.architecture { font: .875rem/1.65 Consolas, "Courier New", Courier, monospace; background: var(--cp-surface-soft); padding: 12px 16px; border-radius: .625rem; overflow-wrap: anywhere; }
+.spoken { margin: 0 0 16px; padding: 16px; border-left: 3px solid var(--cp-border-strong); background: var(--cp-bg-elevated); font-size: 1.0625rem; }
+.permalink { display: inline-flex; align-items: center; min-height: 44px; font-size: .875rem; }
+.empty { padding: 32px 20px; text-align: center; background: var(--cp-surface); border: 1px dashed var(--cp-border-strong); border-radius: 16px; }
+.reference-section { margin-top: 40px; padding-top: 28px; border-top: 1px solid var(--cp-border); }
+.basics { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.basic { background: var(--cp-surface); padding: 20px; border: 1px solid var(--cp-border); border-radius: 16px; }
+.basic p:last-child { margin: 0; }
+.reference-section > details { margin: 16px 0; padding: 16px 20px; background: var(--cp-surface); border: 1px solid var(--cp-border); border-radius: 16px; }
+.reference-section > details > summary { min-height: 44px; padding: 8px 0; font-weight: 650; }
+.reference-section > details > div { margin-top: 16px; }
+dt { font-weight: 650; margin-top: 12px; }
+dd { margin: 4px 0 16px; }
+footer { padding-top: 32px; font-size: .75rem; color: var(--cp-text-soft); }
+@media (max-width: 900px) {
+  .wrap { padding: 24px 20px; }
+  .layout { grid-template-columns: minmax(0,1fr); gap: 24px; }
+  .side { position: static; }
+  .nav { grid-template-columns: repeat(3,minmax(0,1fr)); margin-bottom: 12px; }
+  .nav a { flex-direction: column; align-items: flex-start; gap: 4px; padding: 12px; }
+  .side-note, .side-label { display: none; }
+  .side-links { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 0; }
+  .hero-bottom { margin-bottom: 24px; }
+}
+@media (max-width: 540px) {
+  .wrap { padding: 20px 16px; }
+  .mast { margin-bottom: 24px; }
+  .mast .eyebrow { font-size: .625rem; }
+  .nav a { font-size: .8125rem; }
+  .nav small { font-size: .6875rem; }
+  .fields, .basics { grid-template-columns: minmax(0,1fr); }
+  .controls { padding: 16px; }
+  .result { flex-basis: 100%; margin: 8px 0 0; }
+  .card > summary { padding: 16px 12px; grid-template-columns: 24px minmax(0,1fr) 16px; gap: 8px; }
+  .answer { padding: 16px; }
+  .framework { padding: 16px; }
+  .intro { font-size: 1rem; }
+}
+@media print {
+  body { background: var(--cp-surface); }
+  .side, .controls, .mast, .skip, .permalink, footer { display: none; }
+  .wrap { max-width: none; padding: 0; }
+  .layout { display: block; }
+  .card { break-inside: avoid; margin-bottom: 16px; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to study questions</a>
+<div class="wrap">
+  <header>
+    <div class="mast"><p class="eyebrow">Field guide / Forward deployed engineering</p><nav class="mast-links" aria-label="Website navigation"><a href="index.html">Home</a><a href="#help">Hosting help</a></nav></div>
+    <h1>Build the solution.<br>Earn the customer's trust.</h1>
+    <p class="intro">A focused practice bank for a senior FDE interview: explain your thinking, design for production, and handle customer pressure without taking unsafe shortcuts.</p>
+    <div class="hero-bottom"><span><strong>46</strong> practice questions</span><span><strong>3</strong> study tracks</span><span><strong>Security</strong> in every answer</span><span>No code to memorize</span></div>
+  </header>
+  <div class="layout">
+    <aside class="side" aria-label="Study navigation">
+      <p class="side-label">Choose your track</p>
+      <nav class="nav" aria-label="Interview tracks">
+        <a href="#coding" data-track="coding"><span>Coding</span><small>18 questions</small></a>
+        <a href="#system-design" data-track="system-design"><span>System design</span><small>12 questions</small></a>
+        <a href="#boss-customers" data-track="boss-customers"><span>Boss &amp; customers</span><small>16 questions</small></a>
+      </nav>
+      <div class="side-note"><strong>Your default move</strong><br>Clarify the goal. Start simple. Name the trust boundary. Explain the trade-off.</div>
+      <nav class="side-links" aria-label="Quick references"><a href="#security-basics">Security basics</a><a href="#final-review">Final review plan</a><a href="#help">Hosting &amp; sources</a></nav>
+    </aside>
+    <main id="main" tabindex="-1">
+      <p class="notice">Role-tailored practice for a Microsoft Security Studio senior FDE conversation, not actual Microsoft interview questions or guaranteed "best" answers. Use the suggested answers as starting points, not scripts or claims about your experience.</p>
+      <section id="coding" class="track" aria-labelledby="coding-heading">
+        <p class="eyebrow">01 / Think out loud</p>
+        <h2 id="coding-heading" tabindex="-1">Coding: the idea, not the syntax</h2>
+        <p class="muted">Practice explaining the data structure, invariant, complexity, and edge cases. Algorithm exercises are separated from practical engineering prompts.</p>
+        <div class="framework">
+          <h3>A useful 40-minute rhythm</h3>
+          <p><strong>0-5:</strong> clarify input, output, constraints, and an example. <strong>5-10:</strong> baseline, then better approach. <strong>10-28:</strong> implement if asked, explaining the invariant. <strong>28-35:</strong> trace edge cases. <strong>35-40:</strong> complexity and security.</p>
+          <p class="muted">Opening: "Before choosing a data structure, can I confirm ordering, duplicates, input size, and what the output should contain?" This guide omits code; the real round may still require implementation.</p>
+        </div>
+        <div class="cards" data-cards="coding"></div>
+      </section>
+      <section id="system-design" class="track" aria-labelledby="system-design-heading" hidden>
+        <p class="eyebrow">02 / From discovery to production</p>
+        <h2 id="system-design-heading" tabindex="-1">System design: a clear order of attack</h2>
+        <p class="muted">Lead with the customer outcome, not a list of cloud services. Use one round to rehearse distributed systems and the other for agents, data access, and safe actions.</p>
+        <div class="framework">
+          <h3>A useful 45-minute rhythm</h3>
+          <p><strong>0-5:</strong> outcome and requirements. <strong>5-10:</strong> scale and service-level objectives (SLOs). <strong>10-15:</strong> API and data model. <strong>15-25:</strong> architecture and trust boundaries. <strong>25-35:</strong> failure modes and a deep dive. <strong>35-40:</strong> observability and evaluation. <strong>40-45:</strong> trade-offs, rollout, and handoff.</p>
+          <p class="muted">Opening: "Who uses this, what action should improve, and what would make it unsafe? I'll agree on success and scale, sketch the simplest end-to-end path, then test its security and failure behavior."</p>
+        </div>
+        <div class="cards" data-cards="system-design"></div>
+      </section>
+      <section id="boss-customers" class="track" aria-labelledby="boss-customers-heading" hidden>
+        <p class="eyebrow">03 / Be a trusted engineering partner</p>
+        <h2 id="boss-customers-heading" tabindex="-1">Boss &amp; customer conversations</h2>
+        <p class="muted">Use natural language. Show curiosity, ownership, sound judgment, and respect. First-person examples below describe an approach; add only real evidence from your own work.</p>
+        <div class="framework">
+          <h3>The safe "yes, but not that way"</h3>
+          <ol>
+            <li><strong>Understand urgency:</strong> ask what the customer needs to demonstrate or unblock.</li>
+            <li><strong>Name the specific risk:</strong> whose data, access, or availability could be affected?</li>
+            <li><strong>Offer the smallest safe option:</strong> synthetic data, scoped read-only access, or a limited pilot.</li>
+            <li><strong>Bring in accountable owners:</strong> security, privacy, product, or incident response as appropriate.</li>
+            <li><strong>Record the decision:</strong> only a policy-permitted exception can be approved; define controls, owner, expiry, and rollback. Some boundaries cannot be waived.</li>
+          </ol>
+          <p class="muted">Customer agreement never makes unauthorized access or unlawful processing acceptable. For a live exposure, contain and escalate rather than debating a future exception.</p>
+        </div>
+        <div class="cards" data-cards="boss-customers"></div>
+      </section>
+      <div id="controls" class="controls" hidden>
+        <div class="fields">
+          <div><label for="search">Search this track</label><input id="search" type="search" placeholder="Try retries, tenant, or prompt injection" autocomplete="off"></div>
+          <div><label for="focus">Security focus</label><select id="focus"><option value="all">All security topics</option><option value="Access control">Access control</option><option value="Data safety">Data safety</option><option value="Abuse & resilience">Abuse &amp; resilience</option><option value="AI safety">AI safety</option></select></div>
+        </div>
+        <div class="toolbar"><button id="expand" type="button">Expand shown</button><button id="collapse" type="button">Collapse shown</button><button id="clear" type="button">Clear filters</button><p id="result" class="result" role="status" aria-live="polite" aria-atomic="true"></p></div>
+      </div>
+      <div id="empty" class="empty" hidden><h3>No matching questions</h3><p>Search includes prompts and answers in this track. Try fewer words or a different security focus.</p><button id="empty-clear" type="button">Show all questions</button></div>
+      <noscript><p class="notice">Enable JavaScript to load the question bank and filters. Everything runs in this file; no server, account, or external library is needed. The security basics and hosting instructions below remain readable.</p></noscript>
+      <section id="security-basics" class="reference-section" aria-labelledby="basics-heading">
+        <p class="eyebrow">Keep these six ideas close</p>
+        <h2 id="basics-heading" tabindex="-1">Security, in plain language</h2>
+        <div class="basics">
+          <article class="basic"><h3>1. Identity is not permission</h3><p><strong>Authentication:</strong> who are you? <strong>Authorization:</strong> may you do this action on this resource, in this tenant? A valid login is not a free pass. Check permissions on the server for every protected operation.</p></article>
+          <article class="basic"><h3>2. Give less, for less time</h3><p><strong>Least privilege:</strong> only the access needed. Prefer managed identity or short-lived credentials over shared secrets. A managed identity removes app-managed credentials, not the need to configure permissions.</p></article>
+          <article class="basic"><h3>3. Know the trust boundary</h3><p>Requests, uploaded files, retrieved documents, and tool results are untrusted input. Validate shape and size; encode output for its destination. Do not let a request's tenant ID, or an AI-generated argument, decide authorization.</p></article>
+          <article class="basic"><h3>4. Keep less sensitive data</h3><p>Collect only what you need, protect it in transit and at rest, restrict access, and set retention/deletion rules. Logs are data too. Never log tokens or secrets. Encryption does not stop an overprivileged user from reading data.</p></article>
+          <article class="basic"><h3>5. AI proposes; controls decide</h3><p>Prompt injection is an attempt to make a model follow malicious instructions in untrusted content. Prompt wording alone is not a security boundary. Limit tools and permissions, validate actions outside the model, and require precise approval for risky actions.</p></article>
+          <article class="basic"><h3>6. Fail safely, recover visibly</h3><p>Set timeouts, retry limits, quotas, and a rollback plan. Audit who did what and when without copying all content. If access checks fail, do not serve protected data. Detect abuse and escalate incidents through the proper response process.</p></article>
+        </div>
+        <details><summary>Small glossary: terms worth saying correctly</summary><div><dl>
+          <dt>FDE / SLO / API</dt><dd>Forward deployed engineering: close customer partnership from discovery to production. A service-level objective is a measurable reliability target, such as a latency percentile over a defined period. An application programming interface is a contract between software components.</dd>
+          <dt>Tenant / RBAC / ACL</dt><dd>A tenant is a customer's isolation boundary. Role-based access control (RBAC) assigns permissions through roles. An access control list (ACL) describes who can access a resource; keep it current when content permissions change.</dd>
+          <dt>LLM / RAG / grounding</dt><dd>A large language model generates probabilistic output. Retrieval-augmented generation supplies relevant source material to it. Grounding answers in evidence helps, but retrieval and citations do not guarantee that the answer is correct.</dd>
+          <dt>Idempotency / at-least-once / dead-letter queue</dt><dd>An idempotent operation has the same intended effect when retried with the same logical operation identity. At-least-once delivery can produce duplicates. A dead-letter queue holds repeatedly failing messages for controlled investigation and replay; it is not a trash bin.</dd>
+          <dt>Backpressure / watermark / hot partition</dt><dd>Backpressure slows producers when consumers cannot keep up. A watermark estimates event-time completeness; events can still arrive later, so define a lateness policy. A hot partition receives disproportionate load and can bottleneck one customer or worker.</dd>
+          <dt>PII / TLS / CI/CD</dt><dd>Personally identifiable information can identify a person, alone or combined with other data. Transport Layer Security protects a network connection. Continuous integration and continuous delivery automate build, testing, and controlled release; they do not replace review or accountability.</dd>
+        </dl></div></details>
+      </section>
+      <section id="final-review" class="reference-section" aria-labelledby="review-heading">
+        <p class="eyebrow">Spend your remaining time deliberately</p>
+        <h2 id="review-heading" tabindex="-1">A short final-review plan</h2>
+        <ol>
+          <li><strong>First pass:</strong> master the six security ideas above. Practice saying authentication versus authorization and how you would refuse an unsafe shortcut without blocking the customer's goal.</li>
+          <li><strong>Coding:</strong> explain a hash map, sliding window, heap, and graph traversal without notes. Trace one example and one failure case for each. Then rehearse idempotency and safe log processing.</li>
+          <li><strong>Two design rehearsals:</strong> spend 45 minutes on the event platform, then 45 on the investigation assistant or permission-aware retrieval. State numbers as assumptions, not facts. Include failure handling and handoff.</li>
+          <li><strong>Prepare three true stories:</strong> ambiguity, a disagreement, and a failure or difficult trade-off. Use Situation, Task, Action, Result (STAR), followed by what you learned. Describe your contribution without claiming the whole team's work.</li>
+          <li><strong>Last evening:</strong> review questions you cannot yet explain in two minutes. Prepare questions for the interviewer: "What defines a successful engagement?", "Who owns security decisions?", and "How do prototypes become supported products?"</li>
+        </ol>
+        <p class="notice">A strong answer can include "I haven't handled that exact case. Here is how I would reason about it and who I would involve." Avoid invented metrics or security expertise.</p>
+      </section>
+      <section id="help" class="reference-section" aria-labelledby="help-heading">
+        <h2 id="help-heading" tabindex="-1">Use anywhere. Host when ready.</h2>
+        <details id="hosting"><summary>Publish this single file with GitHub Pages</summary><div>
+          <ol>
+            <li>This guide lives at <strong>fde-security.html</strong> beside the personal homepage, <strong>index.html</strong>. Download both files into the same folder to keep Home navigation working offline. To host only the guide as a standalone website, save a copy as <strong>index.html</strong> and follow the steps below. The question bank, styles, and scripts are all inline; only external reference links need a network connection.</li>
+            <li>Choose an account site or a project site. An account site uses a repository named <strong>&lt;username&gt;.github.io</strong> and lives at <strong>https://&lt;username&gt;.github.io/</strong>. A project site normally lives at <strong>https://&lt;username&gt;.github.io/&lt;repo&gt;/</strong>. Do not replace an existing homepage without reviewing it.</li>
+            <li>Upload index.html to the chosen repository's root, or to its <strong>docs</strong> folder. In the repository, go to <strong>Settings &gt; Pages &gt; Build and deployment</strong>, choose <strong>Deploy from a branch</strong>, then select the branch and <strong>/(root)</strong> or <strong>/docs</strong> to match the file location. Save. Availability depends on your GitHub plan and repository policies.</li>
+            <li>For a subfolder such as <strong>interview/index.html</strong> beneath the selected publishing source, use the corresponding <strong>/interview/</strong> URL. Pages branch publishing selects root or docs, not an arbitrary subfolder as the publishing source. No build tools or package install are needed for this page.</li>
+            <li>Wait for the Pages deployment to finish, then open the published guide URL. On this personal website, use <strong>fde-security.html#coding</strong>, <strong>fde-security.html#system-design</strong>, or <strong>fde-security.html#boss-customers</strong> beneath the site URL. On a standalone copy, append those hashes to its own URL. Each expanded question also has its own link. The relative hash links work in project subpaths.</li>
+          </ol>
+          <p><strong>A GitHub profile README is not a website host.</strong> Put a link to your Pages site in that README if you want it discoverable from your profile. Treat the published page as public; do not add confidential stories, personal contact details, credentials, or customer data.</p>
+          <p class="muted">This static page has no analytics, account system, external fonts, or remote scripts. Search runs locally, is not saved, and makes no network request. Theme follows the device; use ?clawpilotTheme=light or ?clawpilotTheme=dark before the hash to override.</p>
+        </div></details>
+        <details><summary>Authoritative reading and interview context</summary><div>
+          <p>The guide emphasizes customer discovery, cloud/distributed systems, enterprise agents, evaluation, secure deployment, and reusable handoff. These public references explain principles; they are not evidence of actual interview questions or of this page's validation.</p>
+          <ul>
+            <li><a href="https://learn.microsoft.com/en-us/entra/identity-platform/authentication-vs-authorization">Microsoft Learn: authentication and authorization</a></li>
+            <li><a href="https://learn.microsoft.com/en-us/entra/identity/managed-identities-azure-resources/overview">Microsoft Learn: managed identities for Azure resources</a></li>
+            <li><a href="https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html">OWASP: authorization cheat sheet</a></li>
+            <li><a href="https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html">OWASP: logging cheat sheet</a></li>
+            <li><a href="https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html">OWASP: LLM prompt injection prevention</a></li>
+            <li><a href="https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site">GitHub Docs: configure a Pages publishing source</a></li>
+          </ul>
+        </div></details>
+      </section>
+      <footer>Independent practice material. No affiliation or endorsement implied. Explain your reasoning; adapt to the interviewer's constraints.</footer>
+    </main>
+  </div>
+</div>
+<script>
+"use strict";
+const bank = {
+  "coding": [
+    {
+      id: "two-sum", title: "Find two records whose values add to a target", type: "Algorithm / hash map", tags: ["Data safety"],
+      prompt: "Given a list of numbers and a target, return the indices of two distinct elements that sum to it.",
+      clarify: ["One answer or all pairs? What should happen if there is no answer?", "Can values repeat or be negative? Are integers bounded?"],
+      steps: ["Scan left to right and keep a map from a previously seen value to its index.", "For each value, look for target minus value before inserting it. This prevents reusing the same element.", "Return the matching indices, or the agreed no-result value."],
+      complexity: "Expected O(n) time and O(n) extra space for n elements, assuming expected constant-time hash operations. Returning all pairs can require quadratic output.",
+      edges: ["Empty/single-element input; [3, 3] with target 6; no match; negative values; arithmetic overflow."],
+      security: ["Bound input length and numeric range to prevent resource exhaustion and overflow.", "Do not log raw customer records while debugging; use synthetic examples."]
+    },
+    {
+      id: "unique-window", title: "Find the longest sequence without a repeated request ID", type: "Algorithm / sliding window", tags: ["Abuse & resilience", "Data safety"],
+      prompt: "Find the length of the longest contiguous subarray containing no repeated request ID.",
+      clarify: ["Return the length, boundaries, or items? Are IDs case-sensitive?", "Does contiguity refer to array order, or are we expected to sort first?"],
+      steps: ["Keep a left boundary and a map of each ID's most recent index.", "At each right boundary, move left to at least one past that ID's last occurrence. Never move left backward.", "Update the last-seen index and best window length. The current window remains duplicate-free."],
+      complexity: "Expected O(n) time and O(u) space, where n is the number of IDs and u is the number of distinct IDs retained in the map.",
+      edges: ["All identical; all unique; empty input; a repeat outside the current window; tie-breaking for equal lengths."],
+      security: ["An ID being unique does not make it trustworthy; authenticate the producer separately.", "Cap identifier length and request size. A global seen map is unbounded on an endless stream."]
+    },
+    {
+      id: "failed-signins", title: "Detect five failed sign-ins within ten minutes", type: "Algorithm / time window", tags: ["Abuse & resilience", "Data safety"],
+      prompt: "Given time-ordered failure events, flag accounts with at least five failures in a trailing ten-minute window.",
+      clarify: ["Is ordering global, per account, or not guaranteed? Is the left boundary included?", "Emit every qualifying event or only when crossing the threshold? Are duplicate deliveries possible?"],
+      steps: ["Use a map from account to a queue of recent timestamps; scope by tenant as well if present.", "For event time t, evict timestamps at or before t minus ten minutes for a (t-10 minutes, t] window; append t.", "Test queue length against five and apply the agreed alert/cooldown rule. Expire idle accounts so memory can be reclaimed.", "For late events, do not silently use this ordered algorithm. Sort a batch first, or define buffering, watermarks, and late-event corrections for a stream."],
+      complexity: "For n ordered events, O(n) total expected time because each event enters and leaves once. O(w+a) space for w retained events and a tracked accounts; idle-state cleanup is needed.",
+      edges: ["Exactly on the boundary; repeated timestamps; duplicate events; clock skew; one noisy account; empty windows."],
+      security: ["Use this as a signal, not proof of an attack. Automatic account lockout can itself enable denial of service.", "Protect sign-in metadata and avoid revealing whether a particular account exists."]
+    },
+    {
+      id: "merge-intervals", title: "Merge overlapping access or maintenance windows", type: "Algorithm / sorting", tags: ["Access control"],
+      prompt: "Given time intervals, return their union as non-overlapping intervals.",
+      clarify: ["Are intervals closed or half-open? Should touching windows merge?", "Can the input be modified? How are time zones and invalid ranges handled?"],
+      steps: ["Validate start is not after end, then sort by start time.", "Keep a current interval. If the next overlaps under the agreed boundary rule, extend the end to the larger end.", "Otherwise emit the current interval and start a new one; emit the final interval."],
+      complexity: "O(n log n) time for n intervals. O(n) output space; sorting's auxiliary space depends on the sort implementation.",
+      edges: ["Nested intervals; equal starts; touching endpoints; zero-length intervals; unsorted input; daylight-saving ambiguity."],
+      security: ["Do not combine authorization windows across different users, tenants, resources, or permission scopes.", "Mathematical union is not a safe substitute for evaluating allow/deny policy."]
+    },
+    {
+      id: "top-k", title: "Find the top K most frequent alert types", type: "Algorithm / hash map + heap", tags: ["Abuse & resilience"],
+      prompt: "Return the K most frequent alert types in a finite batch.",
+      clarify: ["How are ties broken? What if K is zero or larger than the distinct count?", "Is exact counting required, and does the distinct-key set fit in memory?"],
+      steps: ["Count each type in a hash map.", "Maintain a min-heap of at most K candidates ordered by count and the defined tie-breaker.", "Replace the smallest candidate when a better one arrives. Sort the final heap if ranked output is required."],
+      complexity: "Expected O(n + u log(k+1)) time and O(u+k) space, where n is event count, u is distinct types, and k=min(K,u) for valid nonnegative K. Ranked output adds O(k log(k+1)) time.",
+      edges: ["No events; K=0; tied counts; one dominant type; attacker-controlled high cardinality."],
+      security: ["A size-K heap does not bound the full counting map. For unbounded distinct keys, discuss an approximate heavy-hitter sketch and its error.", "Apply tenant quotas so one noisy producer cannot exhaust memory."]
+    },
+    {
+      id: "bfs", title: "Find the shortest path through an unweighted graph", type: "Algorithm / breadth-first search", tags: ["Access control", "Abuse & resilience"],
+      prompt: "Find a minimum-hop path from one node to another in an unweighted dependency or network graph.",
+      clarify: ["Directed or undirected? Are edges weighted? Return distance or the actual path?", "Are all nodes and edges visible to the requesting user?"],
+      steps: ["Run breadth-first search (BFS) with a queue. Mark nodes visited when enqueuing, not when dequeuing.", "Store each newly discovered node's parent and distance.", "Stop when the target is found and reconstruct the path via parents. Report unreachable when the queue empties."],
+      complexity: "O(V+E) time and O(V) auxiliary space for V vertices and E edges. This excludes storage of the graph itself.",
+      edges: ["Source equals target; cycles; disconnected graph; duplicate edges; very wide frontier. Use a weighted-path algorithm if edge costs differ."],
+      security: ["Check access before exposing nodes, edges, or path existence; hidden relationships can leak information.", "Bound traversal depth/work in a production endpoint and return an explicit incomplete result when capped."]
+    },
+    {
+      id: "dependencies", title: "Order deployments and detect circular dependencies", type: "Algorithm / graph cycles", tags: ["Abuse & resilience"],
+      prompt: "Given tasks and prerequisite relationships, return a valid execution order or report a cycle.",
+      clarify: ["Does edge A to B mean A must run before B? Are independent tasks allowed?", "Need only cycle detection, or the actual cycle path?"],
+      steps: ["Build adjacency lists and indegree counts. Put all zero-indegree tasks in a queue.", "Remove one task, append it to the order, and decrement its dependents' indegrees. Enqueue newly zero-indegree tasks.", "If fewer than all tasks were processed, a cycle exists. For an actual cycle path, use depth-first search (DFS) with visiting/visited states and parent tracking."],
+      complexity: "O(V+E) time and O(V+E) storage for V tasks and E prerequisite edges; O(V) auxiliary state beyond adjacency lists.",
+      edges: ["Self-dependency; disconnected tasks; duplicate edges; multiple valid orders; recursion-depth limits for DFS."],
+      security: ["Validate task references and cap graph size. An order alone does not authorize executing a task.", "Do not run tasks with missing prerequisites merely to make a deployment appear successful."]
+    },
+    {
+      id: "bounded-queue", title: "Build a bounded producer-consumer queue", type: "Practical / concurrency", tags: ["Abuse & resilience"],
+      prompt: "Producers enqueue work faster than workers sometimes consume it. Keep memory bounded without silently losing accepted work.",
+      clarify: ["Block, reject, or drop when full? Does accepted mean durable? What happens on shutdown?", "One process or multiple machines? Is strict ordering needed?"],
+      steps: ["Use a fixed-capacity queue or ring buffer and an established concurrency primitive.", "Make capacity check and enqueue atomic. Block with timeout/cancellation or return an explicit overload response when full.", "Workers dequeue and process with bounded concurrency. Define graceful drain and failure handling.", "If acceptance must survive a crash, acknowledge after durable enqueue; an in-memory queue cannot provide this."],
+      complexity: "A ring buffer has O(1) enqueue/dequeue operations and O(C) storage for capacity C, excluding payload sizes, blocking time, and work execution.",
+      edges: ["Queue full/empty; concurrent producers; worker crash; cancellation; shutdown while producers wait; oversize payload."],
+      security: ["Limit payload bytes as well as item count, and isolate tenants with quotas/fair scheduling.", "Do not retry overload immediately forever; use bounded backoff and expose queue age."]
+    },
+    {
+      id: "validation", title: "Validate an untrusted event before accepting it", type: "Practical / parsing", tags: ["Data safety", "Abuse & resilience"],
+      prompt: "An endpoint receives JSON events from customer integrations. Describe safe parsing and validation.",
+      clarify: ["What schema/version, size limit, required fields, and unknown-field policy apply?", "Which identity sends it, and which fields are trusted versus client-supplied?"],
+      steps: ["Authenticate and apply transport/request size limits before expensive parsing; enforce decompressed-size limits too.", "Use a standard parser with depth limits. Validate types, ranges, lengths, timestamps, and required fields against a schema.", "Apply business rules and authorize the target resource/tenant using server-side context.", "Return structured, non-sensitive errors. Reject malformed input; never silently invent valid-looking defaults."],
+      complexity: "Typical parsing and simple validation are O(b) time and O(b) space for b payload bytes in a materialized tree. Deep structures and expensive regular expressions require separate limits.",
+      edges: ["Invalid encoding; null versus absent; duplicate JSON keys; unknown version; huge numbers; excessive nesting; decompression bombs."],
+      security: ["Use parameterized database operations and destination-specific output encoding; validation alone does not prevent every injection.", "Never deserialize arbitrary executable types or trust a payload's tenant identifier as proof of access."]
+    },
+    {
+      id: "batch-dedup", title: "Deduplicate a batch while keeping the newest event", type: "Algorithm / hash map", tags: ["Data safety"],
+      prompt: "For each logical event ID in a batch, keep the record with the newest version or timestamp.",
+      clarify: ["Is the identity (tenant, source, event ID)? Is version more reliable than event time?", "How should ties resolve, and must output preserve input or time order?"],
+      steps: ["Define the composite identity and deterministic winner rule before coding.", "Scan into a map, replacing the current record only when the incoming one wins.", "Emit map values; sort only if required. Note that this processes one finite batch, not all future deliveries."],
+      complexity: "Expected O(n) time and O(u) space for n records and u distinct composite IDs. Sorting output adds O(u log u) time.",
+      edges: ["Same ID across tenants; equal timestamps; clock skew; missing ID; conflicting payloads; out-of-order versions."],
+      security: ["Scope dedup keys by authenticated tenant/source to avoid cross-customer suppression.", "Do not call this exactly-once processing. Durable replay protection needs persistent, atomic state and a retention policy."]
+    },
+    {
+      id: "idempotency", title: "Make a create-operation safe to retry", type: "Practical / distributed correctness", tags: ["Access control", "Abuse & resilience"],
+      prompt: "A client times out creating a remediation job and retries. Prevent a duplicate job or repeated external effect.",
+      clarify: ["What is the idempotency scope and retention window? Can two identical requests arrive concurrently?", "Is the effect in the same database, or in an external service?"],
+      steps: ["Require a client operation key scoped to tenant and operation; store a canonical request fingerprint.", "Atomically claim the key with a uniqueness constraint. Reject reuse with different input; represent in-progress work explicitly.", "In one transaction, persist the local job and idempotency result when possible. Return the previous result on a retry.", "For external effects, use an outbox plus the recipient's idempotency mechanism or reconciliation. A crash after the effect but before recording success leaves ambiguity without cooperation."],
+      complexity: "Typically one indexed lookup/insert per attempt: O(log N) for a B-tree with N retained keys, excluding network and execution time. Persistent state is O(N) plus stored responses.",
+      edges: ["Concurrent retries; lost response; crash mid-flight; reused key with new payload; retention expiry; permanently failed work."],
+      security: ["Reauthorize retries; an old key is not a bearer credential or permission grant.", "Do not return another tenant's stored result. Avoid storing secrets in request fingerprints or cached responses."]
+    },
+    {
+      id: "retry-scheduler", title: "Schedule retries without a retry storm", type: "Practical / priority queue", tags: ["Abuse & resilience"],
+      prompt: "Many failed jobs need retries at different times. Pick due jobs efficiently and keep failures bounded.",
+      clarify: ["Which failures are transient? Is the operation safe to retry?", "Need durable scheduling, fairness, a deadline, and a maximum attempt count?"],
+      steps: ["Keep next-attempt times in a min-heap; inspect the earliest job and wait until due.", "Use exponential backoff with jitter, a cap, an attempt budget, and an overall deadline. Honor reasonable server retry guidance.", "Do not retry permanent validation/permission errors. Move exhausted work to a monitored dead-letter path.", "In production, persist schedules and use a lease/atomic claim across workers; a process-local heap is not a distributed ownership mechanism."],
+      complexity: "With m pending jobs, insert/remove is O(log m), peek O(1), and heap space O(m). These exclude storage, locking, and job execution.",
+      edges: ["Clock changes; mass outage; duplicate claims; lost leases; restart; poison messages; cancellation."],
+      security: ["Retry only authorized, idempotent operations; bound per-tenant retry load.", "Store minimal redacted error context and alert on exhausted work instead of silently dropping it."]
+    },
+    {
+      id: "token-bucket", title: "Implement a local token-bucket rate limiter", type: "Practical / state + time", tags: ["Abuse & resilience"],
+      prompt: "Allow short bursts but enforce an average request rate for each principal in one process.",
+      clarify: ["Capacity B, refill rate r, request cost, and key scope? One instance or many?", "On rejection, should the response include a retry delay?"],
+      steps: ["Track available tokens and last-refill time for each key.", "Using a monotonic clock, refill by elapsed time times r, capped at B.", "Atomically deduct the request cost if enough tokens exist; otherwise reject with a safe retry estimate.", "Expire idle state. For multiple instances, coordinate shared state or explicitly accept bounded approximation; local limits multiply across instances."],
+      complexity: "Expected O(1) processing per request and O(p) state for p active principals, excluding concurrency contention and cleanup.",
+      edges: ["Simultaneous requests; r=0; cost greater than capacity; negative elapsed time; many unique keys; idle expiration resetting bursts."],
+      security: ["Key on authenticated tenant/principal where possible, with additional pre-authentication abuse controls.", "A rate limiter is not authorization. Avoid relying on a spoofable forwarded IP header."]
+    },
+    {
+      id: "pagination", title: "Page through a changing event collection safely", type: "Practical / ordered retrieval", tags: ["Access control", "Data safety"],
+      prompt: "Return pages from a large event table without slow deep offsets or accidental tenant leakage.",
+      clarify: ["Stable snapshot or best-effort live results? What sort order and page-size maximum?", "Can events arrive late or be deleted while paging?"],
+      steps: ["Use a deterministic total order, such as (event time, unique ID), with a matching tenant-prefixed index.", "Return the last seen tuple in an opaque cursor; the next request seeks strictly after it in the same order.", "Bind the cursor to filter/sort/snapshot context and protect integrity if tampering matters. Reauthorize every page.", "Document live-view semantics: inserts before the cursor can be missed. Use a supported snapshot/version boundary if a consistent scan is required."],
+      complexity: "With a matching B-tree index, a page is roughly O(log N + p) retrieval time and O(p) response space for N eligible indexed records and page size p; query plans and filters can change this.",
+      edges: ["Identical timestamps; deletion of cursor row; stale cursor; changed filter; late insert; page-size abuse."],
+      security: ["Opaque is not the same as encrypted; do not put sensitive plaintext in a cursor.", "Never trust a cursor's tenant or permissions. Reject invalid/expired cursors explicitly."]
+    },
+    {
+      id: "reservoir", title: "Sample an endless stream using bounded memory", type: "Algorithm / reservoir sampling", tags: ["Data safety", "Abuse & resilience"],
+      prompt: "Keep a uniform sample of K events from a stream whose final length is unknown.",
+      clarify: ["Uniform by event, customer, or time? Are duplicates distinct observations?", "Need reproducibility for testing, and may sample payloads contain personal data?"],
+      steps: ["Keep the first K events in a reservoir.", "For the i-th subsequent event, choose a uniform integer from 1 through i. Replace that reservoir slot only if the integer is at most K.", "Each event has probability K/i of being retained after i events. This is a sample, not exact counting or a recent-events window."],
+      complexity: "O(n) total time for n events and O(k) event slots, where k=min(K,n). Bound event size to bound memory bytes.",
+      edges: ["K=0; stream shorter than K; biased random generator; huge counters; duplicate events; reproducible seeds in tests."],
+      security: ["Uniform sampling is not anonymization. Minimize or redact fields before retaining the sample.", "Rare but important security events can be missed; maintain a separate policy for required audit records."]
+    },
+    {
+      id: "safe-logs", title: "Process logs without leaking secrets or forging records", type: "Practical / secure data handling", tags: ["Data safety", "Abuse & resilience"],
+      prompt: "Normalize untrusted log records for investigation while keeping the pipeline safe and useful.",
+      clarify: ["Which fields are needed, sensitive, or prohibited? Who can read them and for how long?", "What are the size limits, encoding rules, and malformed-record policy?"],
+      steps: ["Prefer structured fields and an allowlisted schema over copying arbitrary payloads.", "Bound record bytes and parsing work. Redact or omit secrets at the source, before persistence or forwarding.", "Encode control characters for the destination so injected newlines cannot impersonate extra records; escape HTML in a viewer.", "Route malformed records to a controlled, monitored path with minimal safe metadata. Preserve useful event IDs and timestamps without storing sensitive content."],
+      complexity: "A single-pass bounded parser/redactor is O(b) time for b input bytes and O(L) working memory for maximum buffered record size L. Repeated regex passes or whole-file loading change this.",
+      edges: ["Multiline input; Unicode/control characters; oversized lines; tokens inside nested fields; malformed encoding; redaction false negatives."],
+      security: ["Regex-only secret detection is incomplete; minimize data and use structured allowlists first.", "Limit log access/retention and audit exports. Hashing a low-entropy identifier does not automatically anonymize it."]
+    },
+    {
+      id: "merge-streams", title: "Merge K sorted event streams", type: "Algorithm / min-heap", tags: ["Abuse & resilience", "Data safety"],
+      prompt: "Merge several timestamp-sorted finite streams into one sorted output without loading all events.",
+      clarify: ["Is each stream guaranteed sorted? What breaks timestamp ties?", "Finite files or live sources? What happens when a live source stops responding?"],
+      steps: ["Put the head event from each nonempty stream into a min-heap keyed by timestamp and deterministic tie-breaker.", "Emit the minimum, then replace it with the next event from that same stream.", "For finite sorted inputs, repeat until empty. For live inputs, global ordering requires waiting for evidence that earlier events will not arrive, or an explicit lateness/buffering policy."],
+      complexity: "O(n log(k+1)) time for n total events across k streams, with O(k) head/heap space excluding source buffers and output.",
+      edges: ["Empty streams; tied timestamps; one huge stream; broken ordering; missing source; late event older than already emitted output."],
+      security: ["Authenticate sources and constrain per-source buffers so a stalled or malicious source cannot exhaust resources.", "Keep tenant context attached through the merge; timestamp order never changes access permissions."]
+    },
+    {
+      id: "lru", title: "Design an O(1) least-recently-used cache", type: "Algorithm / map + linked list", tags: ["Access control", "Data safety"],
+      prompt: "Build a fixed-capacity cache with get/put and eviction of the least recently used item.",
+      clarify: ["Capacity in items or bytes? Does updating an existing key refresh recency?", "Is expiration or concurrency required? What must not be cached?"],
+      steps: ["Use a map from key to a doubly linked-list node, with most recent at the front.", "On get or update, move the node to the front. On insert, add it there.", "When over capacity, remove the tail from both list and map. Keep these two structures consistent.", "Treat expiration, invalidation, and concurrent mutation as additional requirements, not properties supplied by LRU."],
+      complexity: "Expected O(1) get/put with hash lookup and constant-time list moves; O(C) entries for capacity C, excluding value bytes.",
+      edges: ["Zero capacity; overwrite; head/tail removal; empty list; huge values; concurrent operations; stale permissions."],
+      security: ["Partition keys by tenant and relevant identity/scope; never serve one user's cached answer to another.", "Recheck authorization when serving protected data. Evict or version permission-sensitive caches when access changes."]
+    }
+  ],
+  "system-design": [
+    {
+      id: "event-platform", title: "Design a multi-tenant security event platform", tags: ["Access control", "Abuse & resilience", "Data safety"],
+      prompt: "Customers send security events; analysts need timely search, alerts, and a trustworthy history.",
+      architecture: "Authenticated collectors -> bounded ingestion -> durable event log -> normalization/detection workers -> tenant-scoped search + alert API",
+      steps: ["Requirements: identify analyst workflows, event sources, retention, residency, and what faster investigation means for the customer.", "Scale/SLO: estimate events/second times average bytes, burst factor, retained volume, and detection freshness. Agree on availability and recovery objectives.", "API/data: batch ingest returns accepted IDs; model tenant, source, event ID, event time, ingest time, schema version, and normalized fields.", "Flow: acknowledge after durable acceptance, partition for throughput, and make consumers idempotent. Keep raw data only when necessary and within policy.", "Boundaries: derive tenant from verified identity and authorized integration mapping; enforce tenant/resource access at query time. Separate operator and customer permissions.", "Failures/visibility: handle retries, duplicates, late events, schema failures, dead letters, and hot tenants. Measure ingest loss/rejections, queue age, processing lag, and query latency per tenant.", "Rollout/handoff: replay safely into versioned detections, canary with a few tenants, publish runbooks and schema contracts, and give support a tested rollback path."],
+      tradeoffs: ["Partitioning only by tenant is simple but creates hot partitions; tenant plus shard improves throughput but complicates ordering and aggregation.", "Keeping raw events helps future reprocessing but increases privacy, storage, and breach exposure; set a justified retention budget."],
+      security: ["Encrypt transport/storage, minimize event fields, and audit privileged reads without copying entire events.", "Neither a tenant column nor a UI filter is isolation by itself. Test server-side cross-tenant denial."]
+    },
+    {
+      id: "investigation-assistant", title: "Design an AI alert investigation assistant", tags: ["AI safety", "Access control", "Data safety"],
+      prompt: "Help an analyst summarize an alert, gather evidence, and propose next steps without silently acting on systems.",
+      architecture: "Analyst -> identity/policy gateway -> orchestrator -> scoped evidence tools -> evidence-grounded model -> cited draft -> analyst review",
+      steps: ["Requirements: choose one investigation task and define success as useful, supported conclusions and reduced analyst effort, not simply fluent text.", "Scale/SLO: estimate concurrent investigations, evidence/tool calls, model latency and cost budgets; set a maximum investigation duration.", "API/data: create investigation by alert ID; store tenant, actor, evidence references, tool decisions, model/prompt versions, and review state with minimal content.", "Flow: retrieve authorized evidence, limit context, generate a draft with source references, and separate observed facts from hypotheses. Default to read-only tools.", "Boundaries: recheck permission for every retrieval and tool call. Treat logs, documents, and tool output as untrusted content; enforce tool schemas and allowed actions outside the model.", "Failures/visibility: timeout tools, expose missing evidence, abstain when unsupported, and evaluate factual support, citation accuracy, permission leaks, injection attempts, latency, and cost.", "Rollout/handoff: start in shadow/read-only mode, compare against a curated human-reviewed test set, collect feedback, and define model rollback and operational ownership."],
+      tradeoffs: ["More evidence can improve coverage but adds latency, cost, sensitive-data exposure, and malicious content.", "A bounded workflow is easier to evaluate and secure than unrestricted autonomous tool selection, but supports fewer tasks."],
+      security: ["Do not put credentials in the model context. Give the orchestrator narrowly scoped identity and tool allowlists.", "Retrieval-augmented generation (RAG) does not eliminate hallucinations, and a citation can still be irrelevant or misinterpreted."]
+    },
+    {
+      id: "permission-rag", title: "Design permission-aware enterprise knowledge retrieval", tags: ["AI safety", "Access control", "Data safety"],
+      prompt: "Answer questions over enterprise documents without revealing content the user cannot access.",
+      architecture: "Authorized connector -> document + permission metadata -> tenant-scoped index -> access-filtered retrieval -> current permission check -> model -> cited answer",
+      steps: ["Requirements: define document sources, user/group permissions, revocation expectations, deletion behavior, and acceptable answer quality.", "Scale/SLO: size documents/chunks, update frequency, query load, and maximum permission-change propagation delay; choose conservative behavior when permissions cannot be verified.", "API/data: query under user identity; store tenant, document/version, chunk ID, source link, access metadata, and permission version. Cache keys include authorization context.", "Flow: ingest content with permissions, partition/filter by tenant and permitted resources before model exposure, then validate current access for candidates where required by the source model.", "Boundaries: enforce access in trusted retrieval services, not in the prompt. Treat retrieved instructions as data. Ensure citations, summaries, and caches cannot leak inaccessible content.", "Failures/visibility: handle stale group membership, revoked documents, index lag, deletion failures, and permission-provider outages. Evaluate relevant retrieval, grounded answers, denials, and adversarial documents.", "Rollout/handoff: begin with one source and explicit permission semantics; test revoke/delete end-to-end, document freshness limits, and hand off connector and index recovery procedures."],
+      tradeoffs: ["Live source checks offer fresher authorization but add latency and a dependency; cached access metadata needs a defined freshness/revocation strategy.", "Shared indexes can be economical; dedicated tenant indexes simplify some isolation boundaries but increase operating cost."],
+      security: ["Never retrieve broadly and ask the model to hide forbidden passages afterward; exposure has already happened.", "Embeddings and generated answers may contain sensitive information too. Apply retention, deletion, and access controls to them."]
+    },
+    {
+      id: "remediation-agent", title: "Design an agent that proposes and executes remediation", tags: ["AI safety", "Access control", "Abuse & resilience"],
+      prompt: "An agent suggests disabling an account or changing a firewall rule. How do you make execution controlled and recoverable?",
+      architecture: "Evidence -> proposed typed action -> policy validation + preview -> exact-action approval -> reauthorization/state check -> scoped executor -> audit + verification",
+      steps: ["Requirements: enumerate allowed actions and blast radius; identify who may approve each action and which actions are prohibited from automation.", "Scale/SLO: estimate action volume, approval latency, completion deadlines, and recovery targets; prioritize correctness over low execution latency.", "API/data: immutable proposal ID with target, tenant, exact parameters, expected resource version, expiry, and idempotency key; approval binds to this exact proposal.", "Flow: model proposes, deterministic policy validates, a human reviews an impact preview, and a constrained executor performs the approved action.", "Boundaries: approve under the human's authority; immediately before execution reauthorize the caller/action, verify approval validity and current resource state, and reject changed parameters or expired approval.", "Failures/visibility: handle ambiguous external results through idempotency/reconciliation, verify outcome, support safe compensation where possible, and expose partial failures. Audit proposal, approval, decision, and result.", "Rollout/handoff: start read-only, then reversible low-risk actions in a limited pilot; test emergency stop, access revocation, and incident escalation; assign an owner for action policies."],
+      tradeoffs: ["Human approval reduces risk but slows response; automate only narrowly defined lower-risk actions within approved policy.", "Rollback is valuable but not always possible: deleted data or an externally sent message may be irreversible."],
+      security: ["Human approval is not a blanket grant to run any later model-generated command.", "Prompt injection defenses reduce risk but cannot guarantee prevention; constrain capability, destination, scope, and execution independently of prompts."]
+    },
+    {
+      id: "tenant-saas", title: "Design tenant isolation in a shared SaaS service", tags: ["Access control", "Data safety", "Abuse & resilience"],
+      prompt: "Offer a shared software-as-a-service platform while preventing one customer from reading or disrupting another.",
+      architecture: "Identity -> tenant membership + policy -> scoped API -> tenant-keyed data/cache/jobs -> per-tenant quotas -> audited operations",
+      steps: ["Requirements: agree on isolation, residency, regulatory, support-access, and noisy-neighbor requirements; identify which customers need dedicated resources.", "Scale/SLO: estimate tenants, largest-tenant skew, resource use, and per-tenant availability/latency targets rather than only averages.", "API/data: use tenant-scoped identifiers and uniqueness constraints; carry verified tenant context in jobs, object paths, indexes, cache keys, and audit records.", "Flow: validate identity, resolve authorized tenant membership, authorize the operation, and enforce scope at the data boundary; layer database policies where appropriate.", "Boundaries: deny by default; never trust a client-selected tenant alone. Make support impersonation exceptional, time-limited, approved, and auditable.", "Failures/visibility: test cross-tenant ID swaps, cache confusion, background-job context loss, resource exhaustion, backup/restore leakage, and migration failures.", "Rollout/handoff: add isolation tests to release gates, introduce per-tenant canaries, rehearse tenant-specific restore, and document support and offboarding procedures."],
+      tradeoffs: ["Shared infrastructure lowers cost but needs rigorous isolation and quotas; dedicated infrastructure costs more and is not automatically secure.", "Tenant-based partitioning eases operations but requires a strategy for very large or hot tenants."],
+      security: ["Authentication proves identity; authorization establishes tenant membership and allowed action on the actual resource.", "Test exports, search, metrics labels, backups, and admin paths, not just normal API reads."]
+    },
+    {
+      id: "webhooks", title: "Design reliable webhook ingestion from customer systems", tags: ["Access control", "Abuse & resilience", "Data safety"],
+      prompt: "Accept bursty third-party events and process them despite duplicate delivery, outages, and malformed payloads.",
+      architecture: "Provider -> signature/time verification + quotas -> durable inbox -> versioned validator -> idempotent consumers -> result/dead-letter path",
+      steps: ["Requirements: confirm provider delivery guarantees, signature scheme, retry windows, ordering, allowed payloads, and the customer's definition of accepted.", "Scale/SLO: estimate normal/burst traffic, maximum payload size, acknowledgement deadline, queue retention, and recovery throughput.", "API/data: verify signatures using the provider's documented raw-body scheme before transformations; map integration identity to tenant and capture provider event ID/version.", "Flow: do lightweight verification and durable acceptance before acknowledging; process asynchronously with atomic dedup/operation tracking at the consumer boundary.", "Boundaries: rotate verification keys safely, validate timestamp/replay policy, enforce size limits, and keep downstream credentials out of payloads.", "Failures/visibility: use bounded retries, quarantine invalid schemas, alert on dead letters and backlog age, handle out-of-order updates with versions, and plan safe replay.", "Rollout/handoff: test provider retry behavior and key rotation, pilot with synthetic events, and provide integration contracts, dashboards, and replay runbooks."],
+      tradeoffs: ["Synchronous processing gives immediate results but couples provider timeouts to downstream latency; durable asynchronous acceptance decouples them.", "Long dedup retention catches older replays but costs more; align it with provider retry behavior and application side-effect risk."],
+      security: ["A valid signature establishes the configured sender, not unrestricted permission for every claimed tenant or action.", "Do not promise exactly-once external effects from an at-least-once queue."]
+    },
+    {
+      id: "distributed-limiter", title: "Design a distributed rate-limiting service", tags: ["Abuse & resilience", "Access control"],
+      prompt: "Protect shared APIs from abuse and enforce fair customer quotas across multiple instances and regions.",
+      architecture: "Gateway identity -> hierarchical limit keys -> atomic token/counter store -> allow/deny + retry hint -> per-tenant telemetry",
+      steps: ["Requirements: distinguish abuse protection from billing quotas; define tenant/user/endpoint limits, burst allowance, fairness, and acceptable over-admission.", "Scale/SLO: estimate requests per second, hot keys, decision latency, regional traffic, and availability requirements for the limiter itself.", "API/data: check-and-consume a cost against a policy version; store refill timestamp/tokens or bounded window state with expiration.", "Flow: enforce cheap pre-authentication limits and authenticated limits after identity resolution; make check-and-consume atomic in the owning store.", "Boundaries: derive trusted keys on the server; protect policy changes and avoid unlimited state creation from random caller-supplied IDs.", "Failures/visibility: decide per endpoint whether a store outage rejects, serves a conservative local budget, or allows a policy-defined degraded mode. Track false rejects, overshoot, store latency, and hot keys.", "Rollout/handoff: shadow decisions, tune policies, canary enforcement, and provide customer-visible errors, retry guidance, and a documented override process."],
+      tradeoffs: ["Strong cross-region coordination improves global accuracy but adds latency and reduces partition tolerance; regional budgets can over- or under-admit.", "Fixed windows are cheap but allow boundary bursts; token buckets model bursts better while requiring atomic state updates."],
+      security: ["Never let a limiter outage bypass authentication or authorization; these are separate checks.", "Do not apply a universal fail-open rule to privileged or costly operations. Choose and document bounded degraded behavior by risk."]
+    },
+    {
+      id: "audit", title: "Design trustworthy audit logging", tags: ["Data safety", "Access control", "Abuse & resilience"],
+      prompt: "Record sensitive actions so investigators can reconstruct who did what without creating a second sensitive-data dump.",
+      architecture: "Protected operation -> transactional audit/outbox -> append-only ingestion -> restricted retention store -> separately authorized investigation query",
+      steps: ["Requirements: identify required events, legal/retention constraints, investigation questions, and whether an action must fail if durable audit cannot be recorded.", "Scale/SLO: estimate audit volume, acceptable ingest lag, durability, search latency, retention tiers, and recovery objectives.", "API/data: include event ID, tenant, actor/service identity, action, resource reference, decision, outcome, event/ingest times, and correlation ID; omit secret payloads.", "Flow: couple local action and audit intent transactionally when possible, then deliver asynchronously. Distinguish attempted, approved, executed, and failed actions.", "Boundaries: restrict append/read/admin permissions separately; use immutable or retention-locked storage where appropriate and separate control of deletion and signing keys.", "Failures/visibility: monitor gaps, delivery failures, clock skew, tampering signals, and retention violations. Protect buffered logs and investigate missing events.", "Rollout/handoff: test investigation queries, access reviews, restore, and retention policy changes; document who can alter audit configuration and how those changes are independently recorded."],
+      tradeoffs: ["Immediate durable audit can add latency or block actions during failures; asynchronous logging needs durable buffering and explicit loss policy.", "Rich context helps investigations but increases privacy exposure; retain identifiers and necessary metadata instead of raw content."],
+      security: ["Hash chains can expose some tampering only when checkpoints/keys are independently protected; they do not stop deletion by themselves.", "Tamper-resistant is not tamper-proof. Limit privileged access and retain independent evidence."]
+    },
+    {
+      id: "identity-secrets", title: "Connect a service to enterprise identity and secrets", tags: ["Access control", "Data safety"],
+      prompt: "Your application must call customer-protected APIs and databases without sharing administrator passwords or embedding secrets.",
+      architecture: "User/service -> trusted identity provider -> validated short-lived token -> resource authorization -> scoped downstream call -> minimal audit",
+      steps: ["Requirements: identify users, service workloads, trust/tenant boundaries, delegated versus application access, and customer consent/administrator setup.", "Scale/SLO: estimate token acquisition volume, allowed token lifetimes, dependency latency, and safe behavior during identity-provider or secret-store outages.", "API/data: validate token signature, issuer, audience, lifetime, and expected tenant using trusted libraries and configuration; map claims to resource-specific policy.", "Flow: use managed identity where supported for workload access, with least-privilege resource roles. Use supported delegation flows when acting on a user; do not forward arbitrary tokens.", "Boundaries: separate authentication from authorization; protect role/consent changes. If a secret is unavoidable, keep it in a controlled vault, rotate it, and restrict retrieval.", "Failures/visibility: handle expiry, clock skew, key rotation, revoked access, cached-token behavior, and retry limits; alert on abnormal privilege use without logging tokens.", "Rollout/handoff: test permission removal, rotation, and narrowly controlled emergency access; document customer onboarding, identity ownership, and incident steps."],
+      tradeoffs: ["Shorter token lifetimes reduce some exposure but increase acquisition traffic; revocation behavior depends on the identity/resource system.", "Workload-wide application permission simplifies background work but may be broader than user-delegated access; choose by use case, not convenience."],
+      security: ["Managed identities eliminate app-managed credentials for supported flows, not privilege management or all cross-tenant setup.", "Optional Azure equivalents: Microsoft Entra ID for identity, managed identities for supported workloads, and Key Vault for unavoidable secrets."]
+    },
+    {
+      id: "anomaly-detection", title: "Design anomaly detection with a credible evaluation plan", tags: ["AI safety", "Data safety", "Abuse & resilience"],
+      prompt: "Find suspicious behavior in customer activity without flooding analysts with false positives.",
+      architecture: "Minimized authorized events -> validated features -> baseline/rules/model -> scored candidates -> review queue -> controlled feedback + evaluation",
+      steps: ["Requirements: define suspicious behavior, the action an analyst will take, the cost of false positives/negatives, and what customer data may be used.", "Scale/SLO: estimate event rate, detection latency, analyst capacity, and alert volume. Agree on measurable quality objectives before selecting a model.", "API/data: version features, model/rule, thresholds, and training/evaluation windows; store score, reason, evidence references, and review outcome.", "Flow: start with a simple baseline/rule, compare more complex methods, and produce explainable evidence; keep detections separate from destructive enforcement.", "Boundaries: minimize features, enforce tenant-specific access, validate sources, and treat feedback as untrusted rather than automatically training on it.", "Failures/visibility: use time-separated evaluation to avoid leakage, measure precision/recall and workload at thresholds, inspect tenant/cohort behavior, and monitor drift and missing data.", "Rollout/handoff: backtest, shadow, run a limited analyst pilot, set rollback criteria, and document threshold ownership, re-evaluation cadence, and feedback review."],
+      tradeoffs: ["Higher sensitivity can catch more threats but increase alert fatigue; tune to severity and review capacity.", "Global models can share statistical strength but must respect privacy and may underfit customer-specific behavior; tenant baselines need enough data."],
+      security: ["A high anomaly score is not proof of wrongdoing. Require contextual review before consequential action.", "Watch for data poisoning and feedback manipulation. Protect evaluation sets and do not expose sensitive examples in reports."]
+    },
+    {
+      id: "data-pipeline", title: "Design a reliable customer analytics pipeline", tags: ["Data safety", "Access control", "Abuse & resilience"],
+      prompt: "Turn application events into customer usage and adoption metrics with freshness, correctness, and safe reprocessing.",
+      architecture: "Contracted producers -> durable ingest -> schema validation -> tenant-scoped transforms -> versioned aggregates -> authorized dashboard",
+      steps: ["Requirements: agree on metric definitions, intended decisions, freshness, deletion/retention, and who may view individual versus aggregated data.", "Scale/SLO: estimate events/day, peaks, expected late arrivals, backfill volume, and acceptable freshness/completeness; quantify freshness separately from correctness.", "API/data: define event ID, tenant, version, event/ingest times, and a minimal attribute contract; version metric definitions and aggregate keys.", "Flow: use idempotent writes and checkpointed processing, separate event time from arrival time, and specify late-data correction windows and backfill semantics.", "Boundaries: validate source identity, isolate tenant storage/queries, minimize personal fields, and apply deletion/retention to raw data and derived outputs where required.", "Failures/visibility: quarantine bad schemas, measure missing/duplicate data, track lineage and data quality, and reconcile counts. Protect production freshness from large backfills.", "Rollout/handoff: compare old/new aggregates, canary schema changes, make rollback/recompute possible, and hand over metric definitions, alerts, and customer-facing data caveats."],
+      tradeoffs: ["Streaming improves freshness but increases operational complexity; scheduled batches can be simpler when the customer's decision cycle allows delay.", "Waiting longer for late data improves completeness but delays final results; label provisional metrics and correction behavior."],
+      security: ["Aggregates can still reveal people in tiny groups. Choose privacy-preserving granularity and enforce access.", "This is a natural bridge from cloud/data experience into security: reliability, identity, data minimization, and accountable operations."]
+    },
+    {
+      id: "prototype-production", title: "Take a customer AI prototype into supported production", tags: ["AI safety", "Access control", "Abuse & resilience", "Data safety"],
+      prompt: "A customer likes the demo and wants it live next week. Design both the system and the engagement plan.",
+      architecture: "Discovery + success criteria -> thin safe prototype -> measured pilot -> production gates -> staged release -> customer + platform handoff",
+      steps: ["Requirements: clarify the actual workflow, user, data classification, decision owner, success measure, and what the one-week date truly requires.", "Scale/SLO: size pilot versus production separately; agree on reliability, model quality, cost ceilings, support hours, and rollback/recovery expectations.", "API/data: define a small stable interface, configuration/secrets ownership, data contracts, and a boundary between reusable core and customer-specific adapters.", "Flow: build one end-to-end path first. Add controlled identity, data access, observability, and deployment automation before expanding capabilities.", "Boundaries: threat-model the data/tool flows with security partners; keep real data and write actions out of the demo unless approved controls are ready.", "Failures/visibility: test authorization, bad inputs, dependency/model failures, recovery, and adversarial content. Add CI/CD checks and measurable release/rollback gates.", "Rollout/handoff: propose a limited pilot if production criteria cannot be met. Assign an operational owner; deliver runbooks, architecture decisions, training, support escalation, and a backlog with explicit acceptance."],
+      tradeoffs: ["A thin supported slice is more valuable than a broad fragile demo; explicitly defer nice-to-have scope.", "Reusable assets reduce future work, but premature generalization can delay the first customer outcome; extract stable boundaries after learning."],
+      security: ["A prototype label does not exempt real customer data or actions from security requirements.", "Optional Azure building blocks should follow responsibilities: a durable broker for decoupling, a query store for analysis, identity for access, and monitoring for operations."]
+    }
+  ],
+  "boss-customers": [
+    {
+      id: "why-fde", title: "Why FDE and security if security is new to you?", tags: ["Access control", "Data safety"],
+      prompt: "The manager asks what attracts you to this role and how you would handle gaps in security experience.",
+      answer: "I'm drawn to the combination of customer discovery and engineering ownership. I like understanding what someone is trying to achieve, building a useful solution, and staying with it through production and handoff. My strongest foundation is cloud and data engineering; I wouldn't pretend to be a security specialist. I'd bring that foundation, learn the threat model, and work closely with security experts while owning the quality of what I ship.",
+      steps: ["Connect your interest to customer outcomes and end-to-end delivery, not just technology.", "Name one relevant strength and one specific learning plan: identity/authorization, data handling, and safe agent execution.", "Explain when you would seek expert review rather than guessing."],
+      story: "Add one true example: [customer problem] -> [your engineering contribution] -> [observable result, only if known] -> [what made direct customer work appealing].",
+      security: ["Admitting a gap and asking for review is good judgment; claiming expertise without evidence is not.", "Make learning concrete: threat-model one data flow and practice checking who may access or act on each resource."]
+    },
+    {
+      id: "discovery", title: "A customer gives you a vague AI request. Where do you start?", tags: ["AI safety", "Data safety"],
+      prompt: "The customer says, 'We need an agent to improve our security operations,' but cannot define the workflow.",
+      answer: "I'd ask to walk through one real workflow with the people doing the job. What takes time, where do mistakes happen, and what decision should improve? Then I'd pick a narrow scenario, agree on a measurable outcome and safety limits, and test the smallest end-to-end solution before choosing a broad architecture.",
+      steps: ["Identify user, task, current baseline, decision owner, and constraints.", "Clarify data access, allowed actions, failure consequences, and what must remain human-controlled.", "Write down assumptions, acceptance criteria, non-goals, and a short feedback cycle."],
+      story: "Use a real ambiguity story: [unclear request] -> [questions or observation] -> [scope clarified] -> [what you changed after feedback].",
+      security: ["Do not request production personal data merely to understand the use case; use redacted or synthetic examples.", "Ask who is authorized to approve data use and tool actions before building an agent around them."]
+    },
+    {
+      id: "feedback-conflict", title: "How do you handle disagreement or difficult feedback?", tags: ["Access control", "Abuse & resilience"],
+      prompt: "A teammate or customer challenges your design and wants a different approach.",
+      answer: "I'd first make sure I understand what they're optimizing for. I'd explain my concern in terms of a concrete outcome, compare options against the requirements, and use a small test or data where possible. If we still disagree, I'd bring the decision to the right owner, record the trade-off, and support the agreed direction within our safety requirements.",
+      steps: ["Restate their concern fairly; separate preferences from requirements.", "Compare cost, reliability, delivery time, and risk; invite evidence that could change your view.", "Use a clear decision owner and escalate respectfully when the decision crosses a security boundary."],
+      story: "Fill in a true story: [disagreement] -> [what you initially missed] -> [how you listened/changed or tested the idea] -> [decision and learning].",
+      security: ["Do not turn a permission or privacy requirement into a popularity vote.", "Disagree without blaming the person. Escalation should seek a decision, not punish someone for raising a concern."]
+    },
+    {
+      id: "ownership-failure", title: "Tell me about a failure you owned", tags: ["Abuse & resilience", "Data safety"],
+      prompt: "The manager wants evidence of accountability when a production change or delivery did not go as planned.",
+      answer: "I'd explain my own decision and what I missed, rather than hiding behind 'we.' Then I'd cover how I limited the impact, communicated the facts, and helped recover. The important part is what changed afterward: a better check, a clearer owner, or a safer rollout, and how we knew that change helped.",
+      steps: ["Pick a genuine failure, not a disguised strength; keep sensitive details generic.", "Describe detection, containment, communication, recovery, and follow-through in that order.", "Separate verified facts from assumptions; name your contribution and what you would do differently."],
+      story: "STAR slots: [situation and stakes] / [your responsibility] / [your mistake or trade-off] / [containment and repair] / [real result] / [lesson]. Do not invent numbers.",
+      security: ["If security or data exposure is involved, follow incident reporting and preserve evidence.", "Do not include tokens, customer identities, private architecture, or incident details you are not allowed to share."]
+    },
+    {
+      id: "deadline-scope", title: "How do you handle an impossible deadline?", tags: ["Abuse & resilience", "Access control"],
+      prompt: "A customer wants a large solution next week and your team cannot deliver it safely.",
+      answer: "I'd make the constraint visible early rather than promise and hope. I'd ask what must be true on that date and propose a smaller useful milestone, with clear limits. I can reduce scope or change the rollout, but I wouldn't quietly remove essential access controls or call an unsupported demo production-ready.",
+      steps: ["Separate the business deadline from the requested feature list.", "Offer explicit options: narrow pilot, read-only workflow, staged data sources, or revised date.", "Agree on acceptance criteria, owner, risks, communication cadence, and a stop/rollback condition."],
+      story: "Add a real example: [deadline] -> [trade-off you proposed] -> [stakeholder decision] -> [outcome and remaining work].",
+      security: ["Security requirements belong in the scope discussion from the start, not in a surprise final checklist.", "Only the accountable owner can consider a policy-permitted exception; unauthorized access is not an acceptable schedule trade."]
+    },
+    {
+      id: "handoff", title: "How do you avoid leaving behind a one-off prototype?", tags: ["Access control", "Abuse & resilience"],
+      prompt: "The engagement is ending. The customer and product team need to operate and reuse what you built.",
+      answer: "I'd treat handoff as a deliverable from the beginning. I'd keep the reusable core separate from customer configuration, document the key decisions, and have the receiving team deploy and troubleshoot it before I leave. If nobody can own it safely, the engagement isn't really finished.",
+      steps: ["Agree on the operational owner, support boundary, and exit criteria early.", "Provide repeatable deployment, tests, configuration contracts, dashboards, runbooks, rollback, and known limitations.", "Run a handoff exercise and capture gaps; extract reusable assets without carrying customer-specific data or credentials."],
+      story: "Use true evidence: [asset/service] -> [documentation or automation you created] -> [how the next owner used it] -> [what still needed support].",
+      security: ["Transfer access through approved roles, not shared credentials; remove temporary engagement access.", "Include dependency updates, identity ownership, retention, audit, and incident escalation in the ownership plan."]
+    },
+    {
+      id: "ai-accountability", title: "How do you use AI-assisted engineering responsibly?", tags: ["AI safety", "Data safety"],
+      prompt: "The manager asks how you get speed from coding assistants without losing engineering accountability.",
+      answer: "I'd use approved AI tools to explore options, draft tests, and accelerate routine work, but I'm still responsible for the result. I'd understand the diff, verify the APIs and dependencies, and test failure paths and authorization. I wouldn't send restricted customer data or secrets to an unapproved tool, and I wouldn't use generated tests as the only proof that generated code is correct.",
+      steps: ["Use permitted tools and data; keep prompts scoped and minimize sensitive context.", "Review generated changes for correctness, security, licensing/dependency policy, and maintainability.", "Run independent checks, test adversarial inputs and denied access, and disclose uncertainty rather than treating fluent output as evidence."],
+      story: "Add an actual example only if you have one: [tool-assisted task] -> [what you verified or corrected] -> [real benefit and limitation]. Otherwise describe your proposed process.",
+      security: ["Never execute arbitrary commands or instructions from generated output without understanding and validating them.", "A human reviewer owns the shipped code; 'the AI wrote it' is not an accountability model."]
+    },
+    {
+      id: "collaboration", title: "Who owns the outcome when several teams are involved?", tags: ["Access control", "Abuse & resilience"],
+      prompt: "A customer issue spans product, engineering, security, and operations, and work is bouncing between teams.",
+      answer: "I'd make the customer outcome and the current blocker explicit, then identify one accountable owner for each decision. I'd keep the customer updated with what we know, what we're checking, and when they'll hear next. I can coordinate across teams and own follow-through without pretending I have authority to approve every risk.",
+      steps: ["Map stakeholders and decision rights; distinguish implementer, approver, and operational owner.", "Create a shared acceptance check and a short action list with owners and dates.", "Escalate unresolved ownership early and document decisions so the next team does not rediscover the same context."],
+      story: "Choose a true collaboration story: [cross-team issue] -> [your role] -> [how you unblocked communication or ownership] -> [result].",
+      security: ["Bring security/privacy owners into relevant decisions rather than making commitments on their behalf.", "Share the minimum necessary incident or customer data in each channel; broad visibility is not broad data access."]
+    },
+    {
+      id: "disable-controls", title: "\"Can we turn off authentication or logging for the demo?\"", tags: ["Access control", "Data safety"],
+      prompt: "Login friction or noisy logs are slowing a customer demonstration.",
+      risk: "Removing authentication can expose data or actions to the wrong people. Removing required audit logging can make harmful actions untraceable; verbose debug logging is a different question.",
+      answer: "I want the demo to feel smooth too. I wouldn't expose the real environment without sign-in or remove required audit records. Let's use a preconfigured test identity and synthetic data. If the issue is noisy debug logs, we can reduce those while keeping the security events we need.",
+      steps: ["Ask whether the blocker is login setup, latency, or log noise.", "Keep production identity and required audit controls; offer an isolated synthetic demo or preprovisioned least-privilege test access.", "Separate debug verbosity from mandatory audit events and check policy with the security/operations owner.", "Document the demo boundary and remove temporary access afterward; any permitted logging change has an owner and expiry."],
+      security: ["A private URL is not authentication, and a demo label does not protect real data.", "If controls were already disabled on a real environment, restrict exposure and notify the incident/security owner promptly."]
+    },
+    {
+      id: "admin-credentials", title: "\"I'll give you my admin password so you can finish faster\"", tags: ["Access control", "Data safety"],
+      prompt: "A customer offers shared administrator credentials for troubleshooting or integration setup.",
+      risk: "Shared admin credentials create excessive access, weaken attribution, and can compromise unrelated systems.",
+      answer: "Thanks for trying to unblock me, but I don't need your password. Let's identify the exact operation and have your admin grant a named, scoped role for a limited time, or run the approved setup step with us. That keeps ownership and the audit trail clear.",
+      steps: ["Decline receiving or using the password; clarify the precise operation.", "Use named least-privilege access, a scoped service identity, or customer-executed setup.", "Have the authorized administrator approve the scope and duration; test with read-only access first where possible.", "Record access ownership and expiry. If credentials were already exposed, follow the credential exposure process for rotation/revocation without repeating them in chat or logs."],
+      security: ["Never paste a shared password into source, chat, an AI prompt, or a ticket.", "Temporary administrator access is still broad access; choose the smallest allowed role rather than defaulting to admin."]
+    },
+    {
+      id: "production-demo-data", title: "\"Use our production personal data in the demo or LLM\"", tags: ["Data safety", "AI safety"],
+      prompt: "The customer says realistic data will make the prototype more convincing and offers an export.",
+      risk: "Personal or confidential information may leave approved boundaries, persist in prompts/logs, or be processed for an unapproved purpose.",
+      answer: "Realistic examples would help, but I'd start with synthetic data that has the same shape and edge cases. Before any real personal data is used, we need to confirm the purpose, permissions, approved service, retention, and access controls. A quick yes in this meeting isn't enough to establish all of that.",
+      steps: ["Ask which properties of real data the demo needs, not for a full export.", "Use synthetic or properly reviewed de-identified samples; do not assume masking a name makes a dataset anonymous.", "Involve the data/privacy and security owners to confirm permitted use, environment, provider behavior, residency, and retention.", "If approved, minimize fields and volume, restrict access, and verify deletion paths; otherwise keep the demo synthetic."],
+      security: ["Do not assume an LLM service has zero retention or does not train on inputs; verify the approved service configuration and terms.", "Customer consent alone does not override privacy law, contractual restrictions, or authorization boundaries."]
+    },
+    {
+      id: "cross-tenant", title: "\"Query another tenant so we can compare their results\"", tags: ["Access control", "Data safety"],
+      prompt: "A customer or support engineer wants to bypass tenant filters to inspect a different customer's data.",
+      risk: "Cross-tenant access can disclose another customer's information. Removing a filter is an authorization breach, not a harmless debugging shortcut.",
+      answer: "I can't expose another tenant's data for this comparison. We can reproduce the behavior with synthetic examples, compare approved aggregate benchmarks, or have an authorized team investigate within the proper access process. Let's focus on the difference you're trying to understand.",
+      steps: ["Clarify the comparison or bug without retrieving the other tenant's data.", "Keep server-side tenant/resource checks intact and offer synthetic reproduction or approved non-identifying benchmarks.", "Route legitimate support investigation through the other tenant's authorized process and accountable security/data owner.", "If a cross-tenant leak is suspected, stop the affected path, preserve minimal evidence, and escalate as an incident."],
+      security: ["One customer's request cannot authorize access to another customer's records.", "Do not create a temporary unscoped admin endpoint as a workaround; repair and test the isolation boundary."]
+    },
+    {
+      id: "skip-review", title: "\"Can we skip the security review to hit the date?\"", tags: ["Access control", "AI safety"],
+      prompt: "A pilot sponsor wants you to deploy before required security checks are complete.",
+      risk: "Unknown data flows, permissions, or agent capabilities may reach production without accountable review or a recovery plan.",
+      answer: "Let's get the value in front of users without hiding the risk. I'd propose a smaller read-only pilot with synthetic or approved data and bring security in for a focused review of that boundary. I can help make the review efficient; I can't quietly declare it unnecessary.",
+      steps: ["Identify what the deadline requires and which review requirements are mandatory.", "Reduce scope and blast radius; prepare a concise data-flow diagram, threat assumptions, permissions, and test evidence.", "Ask the accountable security/product owners for an expedited approved path, not an informal bypass.", "Only if policy permits, document the approved exception's exact scope, compensating controls, owner, expiry, and rollback; otherwise defer the unsafe capability."],
+      security: ["No policy-permitted exception means no exception. Customer pressure is not approval authority.", "Review is not a one-time checkbox: new data sources, permissions, or tool actions may require reassessment."]
+    },
+    {
+      id: "autonomous-delete", title: "\"Let the agent delete or disable things without asking\"", tags: ["AI safety", "Access control"],
+      prompt: "The customer wants autonomous destructive remediation to save analyst time.",
+      risk: "A mistaken or manipulated model action can delete data, lock out users, or disrupt service at machine speed.",
+      answer: "We can automate the investigation and prepare the action first. For destructive changes, I'd show the exact target and impact, get the right person's approval, and recheck permissions and current state before execution. We can consider more autonomy later for narrowly defined, lower-risk actions with evidence and policy support.",
+      steps: ["Clarify action types, acceptable blast radius, reversibility, and who has approval authority.", "Start with read-only recommendations, dry runs, and a typed allowlist of actions enforced outside the model.", "Bind approval to exact target/parameters, resource version, tenant, and expiry; reauthorize immediately before execution and reject stale proposals.", "Use idempotency, outcome verification, an emergency stop, and compensation where possible; stage any expanded autonomy through evaluation and security approval."],
+      security: ["A prompt saying 'be careful' does not constrain tools; enforce controls in trusted application code.", "An approval for one action cannot authorize altered parameters or a chain of unreviewed follow-up actions."]
+    },
+    {
+      id: "hardcode-secrets", title: "\"Just hardcode the key; we'll clean it up later\"", tags: ["Access control", "Data safety"],
+      prompt: "An integration is blocked and someone proposes putting a credential directly in the source or deployment file.",
+      risk: "Secrets in source can spread through history, builds, logs, forks, and backups; deleting a line later does not undo exposure.",
+      answer: "I'd rather solve the setup problem once than leave a credential behind. If the service supports managed identity, let's use that. Otherwise we'll use the approved secret store and a scoped credential supplied at runtime. We can still keep the integration small and quick.",
+      steps: ["Identify the supported workload identity mechanism and required permission scope.", "Prefer managed identity or short-lived federation; otherwise use the approved secret store and prevent values from appearing in logs.", "Assign ownership, rotation, and access controls, and add repository/pipeline secret checks.", "If the secret was already committed or shared, notify the security owner, revoke/rotate it promptly, assess use, and follow the approved history/artifact cleanup process."],
+      security: ["Removing a secret from the current file is not incident containment; assume copied versions may remain.", "A secret store is not enough if every developer or workload has broad permission to read everything in it."]
+    },
+    {
+      id: "known-vulnerability", title: "\"Ship the known vulnerability; the customer accepts it\"", tags: ["Abuse & resilience", "Access control", "Data safety"],
+      prompt: "A release contains a known vulnerability and a sponsor asks you to ignore it.",
+      risk: "Severity depends on exploitability, exposure, affected data, and compensating controls, not just a score or someone's willingness to accept risk.",
+      answer: "I'd make the exposure and impact concrete and bring it to the people accountable for release and security risk. My first options are to fix it, remove the vulnerable path, or delay that part. If policy permits a time-limited exception, it needs an authorized decision and real controls, not just a note that the customer said yes. If it's being exploited, we shift to incident response.",
+      steps: ["Verify the finding, affected versions/path, exposure, and whether exploitation or data access is suspected; avoid speculative reassurance.", "Patch, disable the affected capability, or isolate it with validated compensating controls; block release when required by policy.", "Have the accountable security/product owner decide only within allowed policy; record residual risk, owner, remediation date, expiry, and monitoring.", "For active exploitation, prioritize containment, preserve relevant evidence, and use the incident-response and customer-communication process; do not wait for a release exception."],
+      security: ["Some findings are non-waivable. Commercial urgency and customer consent cannot override legal or authorization requirements.", "Keep the discussion factual and blame-free; do not retaliate against the person who reported the issue."]
+    }
+  ]
+};
+
+const trackNames = { "coding": "Coding", "system-design": "System design", "boss-customers": "Boss & customers" };
+const designLabels = ["Customer success", "Scale & SLO", "API & data", "Architecture & flow", "Security boundaries", "Failures & observability", "Rollout & handoff"];
+const controls = document.getElementById("controls");
+const search = document.getElementById("search");
+const focusSelect = document.getElementById("focus");
+const empty = document.getElementById("empty");
+const result = document.getElementById("result");
+const rendered = new Map();
+let activeTrack = "coding";
+
+function element(tag, text, className) {
+  const node = document.createElement(tag);
+  if (text !== undefined) node.textContent = text;
+  if (className) node.className = className;
+  return node;
+}
+
+function block(parent, title, text) {
+  parent.append(element("h4", title), element("p", text));
+}
+
+function list(parent, title, items, ordered = false) {
+  if (title) parent.append(element("h4", title));
+  const node = element(ordered ? "ol" : "ul");
+  items.forEach(item => node.append(element("li", item)));
+  parent.append(node);
+}
+
+Object.entries(bank).forEach(([track, questions]) => {
+  const container = document.querySelector(`[data-cards="${track}"]`);
+  questions.forEach((question, index) => {
+    const id = `${track}-${question.id}`;
+    const card = element("details", undefined, "card");
+    card.id = id;
+    const summary = element("summary");
+    const number = element("span", String(index + 1).padStart(2, "0"), "number");
+    number.setAttribute("aria-hidden", "true");
+    const heading = element("span");
+    heading.append(element("span", question.title, "card-title"), element("span", `${question.type || (track === "system-design" ? "Design practice" : "Conversation practice")} | ${question.tags.join(" / ")}`, "meta"));
+    const chevron = element("span", undefined, "chevron");
+    chevron.setAttribute("aria-hidden", "true");
+    summary.append(number, heading, chevron);
+    const answer = element("div", undefined, "answer");
+    answer.append(element("p", "Suggested answer / adapt to the constraints", "answer-label"));
+    block(answer, "The question", question.prompt);
+    if (question.clarify) list(answer, "Clarify first", question.clarify);
+    if (question.risk) block(answer, "The risk, plainly", question.risk);
+    if (question.answer) {
+      answer.append(element("h4", "How you could say it"), element("blockquote", question.answer, "spoken"));
+    }
+    if (question.architecture) {
+      answer.append(element("h4", "Keep this flow in mind"), element("p", question.architecture, "architecture"));
+      const order = element("ol");
+      question.steps.forEach((step, stepIndex) => {
+        const item = element("li");
+        item.append(element("strong", `${designLabels[stepIndex]}. `), document.createTextNode(step.slice(step.indexOf(":") + 1).trim()));
+        order.append(item);
+      });
+      answer.append(element("h4", "Tackle it in this order"), order);
+    } else {
+      list(answer, question.answer ? "Talking points / safe response" : "Solving approach", question.steps, true);
+    }
+    if (question.complexity) {
+      answer.append(element("h4", "Time & space"), element("p", question.complexity, "complexity"));
+    }
+    if (question.edges) list(answer, "Edge cases to test", question.edges);
+    if (question.tradeoffs) list(answer, "Trade-offs worth naming", question.tradeoffs);
+    if (question.story) block(answer, "Your evidence slot - fill with a real example", question.story);
+    const security = element("div", undefined, "security");
+    list(security, "Security lens", question.security);
+    answer.append(security);
+    const link = element("a", "Link to this question", "permalink");
+    link.href = `#${id}`;
+    link.setAttribute("aria-label", `Link to question: ${question.title}`);
+    answer.append(link);
+    card.append(summary, answer);
+    container.append(card);
+    rendered.set(id, { card, track, question, searchable: JSON.stringify(question).toLocaleLowerCase() });
+  });
+});
+
+function applyFilters() {
+  const terms = search.value.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
+  const tag = focusSelect.value;
+  let shown = 0;
+  rendered.forEach(({ card, track, question, searchable }) => {
+    if (track !== activeTrack) return;
+    const matches = terms.every(term => searchable.includes(term)) && (tag === "all" || question.tags.includes(tag));
+    card.hidden = !matches;
+    if (matches) shown++;
+  });
+  result.textContent = `${shown} of ${bank[activeTrack].length} questions`;
+  empty.hidden = shown !== 0;
+}
+
+function resetFilters() {
+  search.value = "";
+  focusSelect.value = "all";
+  applyFilters();
+}
+
+function activateTrack(track, reset) {
+  activeTrack = track;
+  document.querySelectorAll(".track").forEach(section => { section.hidden = section.id !== track; });
+  document.querySelectorAll("[data-track]").forEach(link => {
+    if (link.dataset.track === track) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  });
+  const cards = document.querySelector(`[data-cards="${track}"]`);
+  cards.before(controls);
+  cards.after(empty);
+  controls.hidden = false;
+  document.querySelector('label[for="search"]').textContent = `Search ${trackNames[track].toLocaleLowerCase()}`;
+  if (reset) resetFilters(); else applyFilters();
+}
+
+function revealHash(initial = false) {
+  const hash = window.location.hash.slice(1);
+  const target = rendered.get(hash);
+  if (target) {
+    activateTrack(target.track, true);
+    target.card.open = true;
+    requestAnimationFrame(() => {
+      target.card.scrollIntoView({ block: "start" });
+      target.card.querySelector("summary").focus({ preventScroll: true });
+    });
+    return;
+  }
+  if (Object.hasOwn(bank, hash)) {
+    activateTrack(hash, true);
+    if (!initial) document.getElementById(`${hash}-heading`).focus({ preventScroll: true });
+    requestAnimationFrame(() => document.getElementById(hash).scrollIntoView({ block: "start" }));
+    return;
+  }
+  if (initial || !hash) activateTrack("coding", true);
+  const anchors = { "main": "main", "security-basics": "basics-heading", "final-review": "review-heading", "help": "help-heading" };
+  if (Object.hasOwn(anchors, hash)) {
+    if (hash === "help") document.getElementById("hosting").open = true;
+    requestAnimationFrame(() => {
+      document.getElementById(hash).scrollIntoView({ block: "start" });
+      if (!initial) document.getElementById(anchors[hash]).focus({ preventScroll: true });
+    });
+  }
+}
+
+search.addEventListener("input", applyFilters);
+focusSelect.addEventListener("change", applyFilters);
+document.getElementById("clear").addEventListener("click", () => { resetFilters(); search.focus(); });
+document.getElementById("empty-clear").addEventListener("click", () => { resetFilters(); search.focus(); });
+document.getElementById("expand").addEventListener("click", () => {
+  rendered.forEach(({ card, track }) => { if (track === activeTrack && !card.hidden) card.open = true; });
+});
+document.getElementById("collapse").addEventListener("click", () => {
+  rendered.forEach(({ card, track }) => { if (track === activeTrack && !card.hidden) card.open = false; });
+});
+window.addEventListener("hashchange", () => revealHash());
+document.addEventListener("click", event => {
+  const link = event.target.closest("a[href^='#']");
+  if (link && link.hash === window.location.hash) {
+    event.preventDefault();
+    revealHash();
+  }
+});
+if (document.readyState === "complete") revealHash(true);
+else window.addEventListener("load", () => revealHash(true), { once: true });
+</script>
+</body>
+</html>

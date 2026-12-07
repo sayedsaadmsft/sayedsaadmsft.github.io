@@ -1,0 +1,21 @@
+# Sayed Saad - Learn. Apply. Build.
+
+A personal learning and project hub about using Copilot to explore ideas, apply learning to real problems, and move faster with thoughtful engineering.
+
+**Website:** https://sayedsaadmsft.github.io/
+
+## First project
+
+[Forward Deployed Engineer in Security](https://sayedsaadmsft.github.io/fde-security.html): 46 practice questions covering coding, system design, and customer conversations, with security guidance throughout. Independent practice material, not actual interview questions.
+
+## Files and hosting
+
+- `index.html`: responsive personal homepage.
+- `fde-security.html`: self-contained interactive study guide.
+- `.nojekyll`: publish the static files without Jekyll processing.
+
+No build, package installation, backend, or external scripts are needed. Open `index.html` locally, keeping both HTML files in the same folder. The guide's filters require JavaScript.
+
+GitHub Pages publishes from the `main` branch and repository root. To update, edit the HTML files and push to `main`. Keep private data, credentials, and confidential customer material out of this public repository.
+
+The site follows the device's color theme. Add `?clawpilotTheme=light` or `?clawpilotTheme=dark` before a URL hash to override.

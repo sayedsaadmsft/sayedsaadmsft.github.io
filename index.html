@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Sayed Saad's learning and project hub: exploring how Copilot helps us learn, apply ideas to real problems, and move faster with thoughtful engineering.">
+<link rel="icon" href="data:,">
+<title>Sayed Saad | Learn. Apply. Build.</title>
+<script>
+  (() => {
+    const param = new URLSearchParams(window.location.search).get("clawpilotTheme");
+    const theme =
+      param || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    document.documentElement.setAttribute("data-theme", theme);
+  })();
+</script>
+<style>
+:root {
+  color-scheme: light;
+  --cp-bg: #f7f4ef;
+  --cp-bg-elevated: #fcfbf8;
+  --cp-surface: #ffffff;
+  --cp-surface-soft: #f5f5f5;
+  --cp-border: #dedede;
+  --cp-border-strong: #919191;
+  --cp-text: #242424;
+  --cp-text-muted: #5c5c5c;
+  --cp-text-soft: #6f6f6f;
+  --cp-accent: #b11f4b;
+  --cp-accent-hover: #9a1a41;
+  --cp-accent-soft: rgba(177, 31, 75, 0.08);
+  --cp-accent-fg: #ffffff;
+  --cp-success: #16a34a;
+  --cp-danger: #dc2626;
+  --cp-warning: #f59e0b;
+  --cp-link: #0078d4;
+  --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.12);
+  --cp-overlay: rgba(255, 255, 255, 0.8);
+  --cp-panel: rgba(255, 255, 255, 0.86);
+  --cp-panel-strong: rgba(255, 255, 255, 0.96);
+  --cp-sheen: rgba(255, 255, 255, 0.55);
+  --cp-highlight: rgba(177, 31, 75, 0.12);
+}
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --cp-bg: #3d3b3a;
+  --cp-bg-elevated: #343231;
+  --cp-surface: #292929;
+  --cp-surface-soft: #2e2e2e;
+  --cp-border: #474747;
+  --cp-border-strong: #5f5f5f;
+  --cp-text: #dedede;
+  --cp-text-muted: #919191;
+  --cp-text-soft: #b0b0b0;
+  --cp-accent: #fd8ea1;
+  --cp-accent-hover: #fb7b91;
+  --cp-accent-soft: rgba(253, 142, 161, 0.14);
+  --cp-accent-fg: #1a1a1a;
+  --cp-success: #4ade80;
+  --cp-danger: #f87171;
+  --cp-warning: #fbbf24;
+  --cp-link: #4da6ff;
+  --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.32);
+  --cp-overlay: rgba(41, 41, 41, 0.88);
+  --cp-panel: rgba(41, 41, 41, 0.72);
+  --cp-panel-strong: rgba(41, 41, 41, 0.96);
+  --cp-sheen: rgba(255, 255, 255, 0.04);
+  --cp-highlight: rgba(253, 142, 161, 0.12);
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: 24px; }
+body { margin: 0; background: var(--cp-bg); color: var(--cp-text); font: 16px/1.65 "Segoe UI", Aptos, Calibri, -apple-system, BlinkMacSystemFont, sans-serif; }
+a { color: var(--cp-link); text-underline-offset: 4px; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--cp-accent); outline-offset: 5px; border-radius: 4px; }
+.wrap { max-width: 1168px; padding: 0 32px; margin: 0 auto; }
+.skip { position: absolute; top: -100px; left: 16px; padding: 12px 16px; background: var(--cp-surface); }
+.skip:focus { top: 8px; }
+.topbar { min-height: 100px; display: flex; align-items: center; justify-content: space-between; gap: 24px; border-bottom: 1px solid var(--cp-border); }
+.brand { color: var(--cp-text); font-size: 1.125rem; font-weight: 700; letter-spacing: -.02em; text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; }
+nav { display: flex; gap: 8px 24px; flex-wrap: wrap; }
+nav a { display: inline-flex; align-items: center; min-height: 44px; color: var(--cp-text-soft); font-size: .875rem; text-decoration: none; }
+nav a:hover { color: var(--cp-accent); }
+.hero { padding: 72px 0 64px; max-width: 880px; }
+.eyebrow { color: var(--cp-accent); text-transform: uppercase; font-size: .75rem; font-weight: 700; letter-spacing: .14em; margin: 0 0 20px; }
+h1 { font-size: clamp(2.75rem, 7vw, 5rem); line-height: 1.08; letter-spacing: -.045em; margin: 0 0 28px; font-weight: 700; }
+h1 span { color: var(--cp-accent); }
+.lead { max-width: 740px; color: var(--cp-text-soft); font-size: 1.1875rem; margin: 0 0 28px; }
+.button { display: inline-flex; justify-content: center; align-items: center; min-height: 48px; padding: 12px 20px; border-radius: .625rem; color: var(--cp-accent-fg); background: var(--cp-accent); text-decoration: none; font-weight: 650; }
+.button:hover { background: var(--cp-accent-hover); }
+.section { padding: 36px 0 48px; border-top: 1px solid var(--cp-border); }
+.section-top { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
+h2 { font-size: 1.75rem; letter-spacing: -.025em; line-height: 1.3; margin: 0; }
+.quiet { color: var(--cp-text-soft); font-size: .875rem; margin: 0; }
+.project { display: grid; grid-template-columns: minmax(0, 1fr) 288px; gap: 32px; border: 1px solid var(--cp-border); border-radius: 16px; background: var(--cp-surface); padding: 32px; }
+.badge { display: inline-block; border: 1px solid var(--cp-border); background: var(--cp-accent-soft); color: var(--cp-accent); border-radius: .625rem; padding: 4px 12px; font-size: .75rem; font-weight: 650; margin-bottom: 16px; }
+h3 { font-size: clamp(1.375rem, 3vw, 1.875rem); line-height: 1.25; letter-spacing: -.02em; margin: 0 0 16px; }
+h3 a { color: var(--cp-text); text-decoration: none; }
+h3 a:hover { color: var(--cp-accent); text-decoration: underline; }
+.description { color: var(--cp-text-soft); margin: 0 0 24px; max-width: 620px; }
+.track-panel { border-left: 1px solid var(--cp-border); padding-left: 28px; align-self: stretch; display: flex; flex-direction: column; justify-content: center; gap: 8px; }
+.track-panel a { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 48px; padding: 8px 0; color: var(--cp-text); text-decoration: none; border-bottom: 1px solid var(--cp-border); }
+.track-panel a:hover { color: var(--cp-accent); }
+.track-panel span { font-size: .75rem; color: var(--cp-accent); }
+.track-panel .quiet { margin-top: 8px; }
+.upcoming { margin-top: 20px; padding: 24px 28px; border: 1px dashed var(--cp-border-strong); border-radius: 16px; display: flex; justify-content: space-between; align-items: center; gap: 24px; }
+.upcoming h3 { font-size: 1rem; margin-bottom: 4px; }
+.upcoming .badge { margin: 0; background: var(--cp-bg-elevated); color: var(--cp-text-soft); white-space: nowrap; }
+.principles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin-top: 28px; }
+.principle { padding: 24px; background: var(--cp-bg-elevated); border: 1px solid var(--cp-border); border-radius: 16px; }
+.principle .number { color: var(--cp-accent); font-size: .75rem; font-weight: 700; }
+.principle h3 { font-size: 1.125rem; margin: 12px 0; }
+.principle p { color: var(--cp-text-soft); margin: 0; }
+.about { display: grid; grid-template-columns: 1fr 2fr; gap: 32px; }
+.about p { margin: 0 0 16px; color: var(--cp-text-soft); max-width: 720px; }
+.about nav a { color: var(--cp-link); text-decoration: underline; }
+footer { padding: 28px 0 36px; border-top: 1px solid var(--cp-border); color: var(--cp-text-soft); font-size: .8125rem; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+footer p { margin: 0; }
+@media (max-width: 760px) {
+  .wrap { padding: 0 20px; }
+  .topbar { min-height: 88px; flex-wrap: wrap; gap: 0 16px; padding: 16px 0; }
+  nav { gap: 8px 20px; }
+  .hero { padding: 48px 0; }
+  .project { grid-template-columns: minmax(0,1fr); padding: 24px; gap: 24px; }
+  .track-panel { padding: 20px 0 0; border-left: none; border-top: 1px solid var(--cp-border); }
+  .principles { grid-template-columns: minmax(0,1fr); gap: 16px; }
+  .about { grid-template-columns: minmax(0,1fr); gap: 20px; }
+  .section-top { flex-wrap: wrap; gap: 8px; }
+  .upcoming { padding: 20px; align-items: flex-start; flex-direction: column; gap: 16px; }
+}
+@media (max-width: 380px) {
+  .wrap { padding: 0 16px; }
+  .project { padding: 20px; }
+  .lead { font-size: 1.0625rem; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="wrap">
+  <header class="topbar">
+    <a class="brand" href="index.html" aria-current="page">Sayed Saad</a>
+    <nav aria-label="Main navigation"><a href="#projects">Projects</a><a href="#approach">Approach</a><a href="#about">About</a><a href="https://github.com/sayedsaadmsft">GitHub</a></nav>
+  </header>
+  <main id="main" tabindex="-1">
+    <section class="hero" aria-labelledby="intro-heading">
+      <p class="eyebrow">Learning in public / Building with Copilot</p>
+      <h1 id="intro-heading">Learn something.<br>Apply it.<br><span>Build what's next.</span></h1>
+      <p class="lead">I'm Sayed Saad. This is a home for sharing how Copilot helps us learn, apply that learning to real problems, and move faster without skipping the thinking.</p>
+      <a class="button" href="#projects">Explore the projects</a>
+    </section>
+    <section id="projects" class="section" aria-labelledby="projects-heading">
+      <div class="section-top"><h2 id="projects-heading">Projects &amp; learning guides</h2><p class="quiet">One useful starting point. More to come.</p></div>
+      <article class="project">
+        <div>
+          <span class="badge">Available now / Interactive guide</span>
+          <h3><a href="fde-security.html">Forward Deployed Engineer in Security</a></h3>
+          <p class="description">A practical interview-preparation guide: 46 questions across coding, system design, and customer conversations. Review the concepts, explain the trade-offs, and bring a security-first mindset to every answer.</p>
+          <a class="button" href="fde-security.html">Open the study guide</a>
+        </div>
+        <nav class="track-panel" aria-label="Go directly to a study track">
+          <a href="fde-security.html#coding">Coding <span>18 questions</span></a>
+          <a href="fde-security.html#system-design">System design <span>12 questions</span></a>
+          <a href="fde-security.html#boss-customers">Boss &amp; customers <span>16 questions</span></a>
+          <p class="quiet">Concise approaches. Expandable answers. Security throughout. No account needed.</p>
+        </nav>
+      </article>
+      <div class="upcoming"><div><h3>The next project starts with a question.</h3><p class="quiet">Future learning notes and hands-on projects will appear here when they're ready to share.</p></div><span class="badge">Coming soon</span></div>
+    </section>
+    <section id="approach" class="section" aria-labelledby="approach-heading">
+      <h2 id="approach-heading">Learn faster. Stay accountable.</h2>
+      <div class="principles">
+        <article class="principle"><span class="number">01 / LEARN</span><h3>Make the idea clear</h3><p>Use Copilot to explore unfamiliar topics, ask better questions, and turn a big subject into concepts worth practicing.</p></article>
+        <article class="principle"><span class="number">02 / APPLY</span><h3>Connect it to a real problem</h3><p>Move from explanation to a useful example. Start small, make assumptions visible, and understand where an approach breaks.</p></article>
+        <article class="principle"><span class="number">03 / VERIFY</span><h3>Keep the engineering judgment</h3><p>AI can accelerate the work, but not own the outcome. Review the result, test the important paths, and protect sensitive data.</p></article>
+      </div>
+    </section>
+    <section id="about" class="section about" aria-labelledby="about-heading">
+      <h2 id="about-heading">A little about me</h2>
+      <div><p>I'm interested in software and data engineering, Azure, and AI. I enjoy connecting ideas to practical problems and making what I learn easier to revisit and share.</p><p>This site is a growing collection of that learning, with Copilot as a tool for exploration and building, not a substitute for understanding.</p><nav aria-label="Public profiles"><a href="https://github.com/sayedsaadmsft">GitHub profile</a><a href="https://www.linkedin.com/in/sayedsaad/">LinkedIn profile</a></nav></div>
+    </section>
+  </main>
+  <footer><p>Sayed Saad / Learn. Apply. Build.</p><p>Personal projects and practice material. No affiliation or endorsement implied.</p></footer>
+</div>
+</body>
+</html>
