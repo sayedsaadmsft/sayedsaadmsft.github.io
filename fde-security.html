@@ -195,21 +195,21 @@ footer { padding-top: 32px; font-size: .75rem; color: var(--cp-text-soft); }
     <div class="mast"><p class="eyebrow">Field guide / Forward deployed engineering</p><nav class="mast-links" aria-label="Website navigation"><a href="index.html">Home</a><a href="#help">Hosting help</a></nav></div>
     <h1>Build the solution.<br>Earn the customer's trust.</h1>
     <p class="intro">A focused practice bank for a senior FDE interview: explain your thinking, design for production, and handle customer pressure without taking unsafe shortcuts.</p>
-    <div class="hero-bottom"><span><strong>46</strong> practice questions</span><span><strong>3</strong> study tracks</span><span><strong>Security</strong> in every answer</span><span>No code to memorize</span></div>
+    <div class="hero-bottom"><span><strong>96</strong> practice questions</span><span><strong>3</strong> study tracks</span><span><strong>Security</strong> in every answer</span><span>No code to memorize</span></div>
   </header>
   <div class="layout">
     <aside class="side" aria-label="Study navigation">
       <p class="side-label">Choose your track</p>
       <nav class="nav" aria-label="Interview tracks">
-        <a href="#coding" data-track="coding"><span>Coding</span><small>18 questions</small></a>
-        <a href="#system-design" data-track="system-design"><span>System design</span><small>12 questions</small></a>
+        <a href="#coding" data-track="coding"><span>Coding</span><small>43 questions</small></a>
+        <a href="#system-design" data-track="system-design"><span>System design</span><small>37 questions</small></a>
         <a href="#boss-customers" data-track="boss-customers"><span>Boss &amp; customers</span><small>16 questions</small></a>
       </nav>
       <div class="side-note"><strong>Your default move</strong><br>Clarify the goal. Start simple. Name the trust boundary. Explain the trade-off.</div>
       <nav class="side-links" aria-label="Quick references"><a href="#security-basics">Security basics</a><a href="#final-review">Final review plan</a><a href="#help">Hosting &amp; sources</a></nav>
     </aside>
     <main id="main" tabindex="-1">
-      <p class="notice">Role-tailored practice for a Microsoft Security Studio senior FDE conversation, not actual Microsoft interview questions or guaranteed "best" answers. Use the suggested answers as starting points, not scripts or claims about your experience.</p>
+      <p class="notice">Curated, role-tailored practice for a Microsoft Security Studio senior FDE conversation, not actual Microsoft interview questions, frequency rankings, guaranteed coverage, or guaranteed "best" answers. Use the suggested answers as starting points, not scripts or claims about your experience.</p>
       <section id="coding" class="track" aria-labelledby="coding-heading">
         <p class="eyebrow">01 / Think out loud</p>
         <h2 id="coding-heading" tabindex="-1">Coding: the idea, not the syntax</h2>
@@ -276,6 +276,9 @@ footer { padding-top: 32px; font-size: .75rem; color: var(--cp-text-soft); }
           <dt>Idempotency / at-least-once / dead-letter queue</dt><dd>An idempotent operation has the same intended effect when retried with the same logical operation identity. At-least-once delivery can produce duplicates. A dead-letter queue holds repeatedly failing messages for controlled investigation and replay; it is not a trash bin.</dd>
           <dt>Backpressure / watermark / hot partition</dt><dd>Backpressure slows producers when consumers cannot keep up. A watermark estimates event-time completeness; events can still arrive later, so define a lateness policy. A hot partition receives disproportionate load and can bottleneck one customer or worker.</dd>
           <dt>PII / TLS / CI/CD</dt><dd>Personally identifiable information can identify a person, alone or combined with other data. Transport Layer Security protects a network connection. Continuous integration and continuous delivery automate build, testing, and controlled release; they do not replace review or accountability.</dd>
+          <dt>JSON / PDF / MIME</dt><dd>JavaScript Object Notation is a structured data format, not executable code. Portable Document Format stores documents. A Multipurpose Internet Mail Extensions media type describes a file's claimed format; verify the bytes rather than trusting that label.</dd>
+          <dt>DNS / CPU / microVM</dt><dd>The Domain Name System maps hostnames to network addresses. Central processing unit time is a compute resource to budget. A micro virtual machine is a lightweight virtual-machine isolation approach, not a promise that untrusted code is perfectly contained.</dd>
+          <dt>RPO / RTO / fencing</dt><dd>A recovery point objective describes acceptable data loss measured in time; a recovery time objective describes how long recovery may take. A fencing token is a monotonically increasing authority/version marker that a resource checks to reject writes from stale owners.</dd>
         </dl></div></details>
       </section>
       <section id="final-review" class="reference-section" aria-labelledby="review-heading">
@@ -327,7 +330,8 @@ const bank = {
       id: "two-sum", title: "Find two records whose values add to a target", type: "Algorithm / hash map", tags: ["Data safety"],
       prompt: "Given a list of numbers and a target, return the indices of two distinct elements that sum to it.",
       clarify: ["One answer or all pairs? What should happen if there is no answer?", "Can values repeat or be negative? Are integers bounded?"],
-      steps: ["Scan left to right and keep a map from a previously seen value to its index.", "For each value, look for target minus value before inserting it. This prevents reusing the same element.", "Return the matching indices, or the agreed no-result value."],
+      example: "Numbers [2, 7, 11], target 9. At index 0, 2 needs 7: not seen, so store {2: 0}. Here the dictionary KEY is the input number 2; its VALUE is the original index 0. At index 1, 7 needs 2: look up key 2, get stored index 0, and return [0, 1].",
+      steps: ["Scan left to right and keep a dictionary (hash map) from a previously seen input number to its original index.", "For each number, calculate the complement: target minus that number. Look up this complement as a KEY, not by scanning the dictionary's values. If present, its stored VALUE gives the earlier index.", "Check before inserting the current number, so you never reuse one element. Otherwise store number -> index and continue; return the agreed no-result value if nothing matches.", "Why this works: when the second member of a valid pair arrives, the first is already a key in the dictionary. Average key lookup is O(1); searching stored values is O(n), not the operation needed here.", "Alternative: if already sorted, move two pointers inward based on the sum in O(n) time and O(1) extra space. Sorting an unsorted input first costs O(n log n), changes positions, and requires retaining original indices if those must be returned; sorting workspace depends on the implementation."],
       complexity: "Expected O(n) time and O(n) extra space for n elements, assuming expected constant-time hash operations. Returning all pairs can require quadratic output.",
       edges: ["Empty/single-element input; [3, 3] with target 6; no match; negative values; arithmetic overflow."],
       security: ["Bound input length and numeric range to prevent resource exhaustion and overflow.", "Do not log raw customer records while debugging; use synthetic examples."]
@@ -484,6 +488,256 @@ const bank = {
       complexity: "Expected O(1) get/put with hash lookup and constant-time list moves; O(C) entries for capacity C, excluding value bytes.",
       edges: ["Zero capacity; overwrite; head/tail removal; empty list; huge values; concurrent operations; stale permissions."],
       security: ["Partition keys by tenant and relevant identity/scope; never serve one user's cached answer to another.", "Recheck authorization when serving protected data. Evict or version permission-sensitive caches when access changes."]
+    },
+    {
+      id: "lower-bound", title: "Find the first value at least as large as a target", type: "Algorithm / binary search", tags: ["Data safety"],
+      prompt: "In a sorted ascending array, return the first index with value >= target, or the array length if none exists.",
+      clarify: ["Is ascending order guaranteed, and may values repeat?", "Return an insertion index or a not-found marker?"],
+      example: "[1, 3, 3, 7], target 3 -> index 1. Target 8 -> index 4, just past the array.",
+      steps: ["Keep a search range [left, right), initially [0, n). The answer may be at right, including n.", "Inspect the middle using left plus half the remaining distance. If its value is below target, move left past it; otherwise move right to middle.", "When the boundaries meet, that index is the answer. Sorted order lets each comparison discard half the remaining candidates without losing the first qualifying value."],
+      complexity: "O(log(n+1)) time and O(1) extra space for n array elements, assuming constant-time indexed access. Checking that input is sorted first costs O(n).",
+      edges: ["Empty array; duplicates; target before/after all values; one element; overflow in midpoint arithmetic."],
+      security: ["Validate the sorted-input contract and numeric bounds; do not use a returned n as a valid element index."]
+    },
+    {
+      id: "rotated-search", title: "Search a rotated sorted array", type: "Algorithm / binary search", tags: ["Data safety"],
+      prompt: "Find a target in an ascending array rotated at an unknown pivot, assuming all values are distinct.",
+      clarify: ["Are duplicates excluded? Is an unrotated array allowed?", "Return the current array index or only existence?"],
+      example: "[4, 5, 6, 1, 2, 3], target 2 -> index 4.",
+      steps: ["Compare the middle to the left endpoint: with distinct values, at least one half is sorted.", "If the target lies within the sorted half's value bounds, keep that half; otherwise keep the other half.", "Check for the target at middle before shrinking. The sorted half gives enough information to discard a half even though the entire array is not sorted."],
+      complexity: "O(log(n+1)) time and O(1) space for n distinct values. With duplicates, equal endpoints may hide the pivot; shrinking ambiguous endpoints can degrade to O(n).",
+      edges: ["Empty input; pivot at either end; target missing; one element; duplicate-heavy input if the contract changes."],
+      security: ["Do not promise logarithmic work for arbitrary unvalidated input; set request limits if this is exposed as a service."]
+    },
+    {
+      id: "sorted-squares", title: "Square sorted numbers and keep the result sorted", type: "Algorithm / two pointers", tags: ["Data safety"],
+      prompt: "Given sorted integers that may be negative, return their squares in ascending order.",
+      clarify: ["Must the original input remain unchanged?", "What numeric range and overflow behavior are expected?"],
+      example: "[-4, -1, 0, 3] -> [0, 1, 9, 16]. The largest absolute value is initially at an end, not necessarily on the right.",
+      steps: ["Place one pointer at each end and fill a separate output array from right to left.", "Compare absolute values; square the larger endpoint, place it in the last unfilled slot, and move that pointer inward.", "Repeat until all slots are filled. In sorted input, the largest remaining magnitude must be one of the two ends."],
+      complexity: "O(n) time and O(n) output space for n values; O(1) extra workspace beyond the output. Sorting unsorted input first adds O(n log n) time.",
+      edges: ["All negative; all positive; zeros; equal magnitudes; minimum signed integer whose absolute value can overflow."],
+      security: ["Validate numeric range before absolute value or multiplication; never silently wrap a large result."]
+    },
+    {
+      id: "stable-compaction", title: "Move zeros to the end without reordering other values", type: "Algorithm / read and write pointers", tags: ["Data safety"],
+      prompt: "Modify an array in place so all nonzero values keep their relative order and zeros appear at the end.",
+      clarify: ["Is mutation permitted? Is zero the only value to remove?", "Must nonzero order be stable?"],
+      example: "[0, 3, 0, 2] -> [3, 2, 0, 0].",
+      steps: ["Use a read pointer to visit each value and a write pointer for the next nonzero slot.", "Copy each nonzero value to write and advance write. Write never passes read, so unread values remain available.", "Fill the remaining suffix with zeros. Each kept value is written in encounter order, preserving stability."],
+      complexity: "O(n) time and O(1) extra space for n elements. Copying the input to preserve it would require O(n) space.",
+      edges: ["All zeros; no zeros; empty array; negative values; aliases observing the same mutable array."],
+      security: ["Overwriting an array is not a guaranteed secure erase of secrets in managed memory, snapshots, or logs."]
+    },
+    {
+      id: "subarray-sum", title: "Count contiguous subarrays whose sum equals K", type: "Algorithm / prefix sums + dictionary", tags: ["Abuse & resilience", "Data safety"],
+      prompt: "Count all nonempty contiguous subarrays with sum K, including arrays with negative numbers.",
+      clarify: ["Count subarrays or return their boundaries?", "Can the answer or running sum exceed a fixed-width integer?"],
+      example: "[1, -1, 1], K=1 has three matches: the first [1], the last [1], and the entire array.",
+      steps: ["A prefix sum is the total before a position. Start a dictionary with key 0 and value 1 for the empty prefix.", "As each number arrives, update total. Any earlier prefix equal to total-K creates a matching subarray; add that prefix's stored frequency to the answer.", "Then increment the frequency for total. Query before inserting so you do not count an empty subarray. Negative numbers are fine because this relies on subtraction, not a growing-only window."],
+      complexity: "Expected O(n) time and O(n) extra space for n numbers with average O(1) dictionary key lookup. Returning every interval could require O(n^2) output.",
+      edges: ["K=0; many zeros; negative K; repeated prefix sums; empty array; large count."],
+      security: ["Bound request size and use a sufficiently wide count and sum type; a tiny repeated value can still produce a quadratic count."]
+    },
+    {
+      id: "maximum-subarray", title: "Find the highest-sum contiguous segment", type: "Algorithm / one-pass dynamic programming", tags: ["Data safety"],
+      prompt: "Return the maximum sum of a nonempty contiguous segment of an integer array.",
+      clarify: ["Is an empty segment allowed, and what should empty input return?", "Return just the sum or start/end indices too?"],
+      example: "[-2, 3, -1, 4, -5] -> 6 from [3, -1, 4]. For [-4, -2], the nonempty answer is -2, not zero.",
+      steps: ["Keep the best sum ending at the current position and the best sum seen anywhere; initialize from the first element.", "At each next number, either start a new segment there or extend the previous ending sum, whichever is larger.", "Update the overall best. A worse segment ending at the same position can never beat a better one after adding the same future numbers."],
+      complexity: "O(n) time and O(1) extra space for n numbers; tracking boundaries also uses constant space.",
+      edges: ["All negative; all zero; one item; tied best segments; empty input; sum overflow."],
+      security: ["Make the empty-input and overflow policy explicit rather than returning a plausible but incorrect zero."]
+    },
+    {
+      id: "product-except-self", title: "Find each element's product excluding itself", type: "Algorithm / prefix and suffix products", tags: ["Data safety"],
+      prompt: "Return an array where each position contains the product of all other numbers, without division.",
+      clarify: ["Are zero and negative values allowed?", "What is the convention for a one-element array, and are products guaranteed to fit?"],
+      example: "[2, 3, 4] -> [12, 8, 6]. [0, 3, 4] -> [12, 0, 0].",
+      steps: ["In a left-to-right pass, store in each output slot the product of values strictly before it, starting with 1.", "In a right-to-left pass, multiply each slot by a running product of values strictly after it.", "Every other element lies either before or after the position, so the two products cover exactly the desired values and handle zeros without division."],
+      complexity: "O(n) time, O(n) output space, and O(1) extra workspace for n inputs under fixed-cost arithmetic; arbitrary-precision multiplication has additional bit cost.",
+      edges: ["One zero; two zeros; negatives; empty/single-element input; intermediate product overflow."],
+      security: ["Bound numeric magnitude and array length; arbitrary-precision products can consume much more memory than the input suggests."]
+    },
+    {
+      id: "group-anagrams", title: "Group strings containing the same letters", type: "Algorithm / canonical keys", tags: ["Data safety", "Abuse & resilience"],
+      prompt: "Group words that are anagrams: the same characters with the same multiplicities in a different order.",
+      clarify: ["Case-sensitive? Which alphabet and Unicode normalization rules?", "Does output group or word order matter?"],
+      example: "[eat, tea, tan, ate] -> [eat, tea, ate] and [tan].",
+      steps: ["For each word, sort its characters to create a canonical key; eat and tea both become aet.", "Use a dictionary from that key to the list of original words and append the current word.", "Equal keys mean equal character counts. For a fixed small alphabet, a fixed-length count tuple is an alternative; include separators or use a real tuple so keys cannot collide by concatenation."],
+      complexity: "O(sum of li log(li+1)) sorting work plus expected dictionary operations, where li is word i's character length. O(S+n) stored output/keys for n words and S total characters; sorting workspace depends on implementation.",
+      edges: ["Empty strings; repeated letters; duplicate words; emoji/graphemes; accent normalization; case folding."],
+      security: ["Keep normalization rules explicit: anagram grouping is not a safe identity-equivalence or authorization rule."]
+    },
+    {
+      id: "balanced-brackets", title: "Check whether brackets are properly nested", type: "Algorithm / stack", tags: ["Abuse & resilience"],
+      prompt: "Validate a string of parentheses, square brackets, and braces for balanced nesting.",
+      clarify: ["Ignore other characters or reject them?", "Are quoted strings/escapes part of the grammar, or is this only a bracket exercise?"],
+      example: "([{}]) is valid; ([)] is not, even though each bracket type appears equally often.",
+      steps: ["Push each opening bracket onto a stack, a last-in-first-out container.", "For a closing bracket, require the stack's top to be its matching opener, then pop it. An empty stack or wrong opener means invalid.", "Accept only if the stack is empty at the end. The most recent unmatched opener must close first, which is exactly nesting."],
+      complexity: "O(n) time and O(d) extra space for n characters and maximum nesting depth d, at most n.",
+      edges: ["Closing bracket first; unmatched opener; empty string; deep nesting; quotes containing bracket characters."],
+      security: ["Cap nesting depth for untrusted input. This exercise is not a replacement for a real JSON, SQL, or programming-language parser."]
+    },
+    {
+      id: "reverse-list", title: "Reverse a singly linked list in place", type: "Algorithm / linked-list pointers", tags: ["Data safety"],
+      prompt: "Reverse the next pointers of an acyclic singly linked list and return its new head.",
+      clarify: ["Can existing nodes be mutated? Could the input contain a cycle?", "Do other callers retain references into the list?"],
+      example: "A -> B -> C -> null becomes C -> B -> A -> null.",
+      steps: ["Keep previous=null and current=head.", "Save current's next node before changing anything. Point current.next to previous, then advance previous to current and current to the saved next node.", "Return previous when current is null. The reversed prefix grows one node at a time while the saved pointer preserves the unprocessed suffix."],
+      complexity: "O(n) time and O(1) extra space for n nodes. A recursive solution would use O(n) call-stack space.",
+      edges: ["Empty list; one node; accidental cycle; losing the saved next pointer; shared mutable nodes."],
+      security: ["Validate or document ownership before mutation; linked data supplied by an untrusted source may need cycle and size checks."]
+    },
+    {
+      id: "cycle-entry", title: "Find where a linked-list cycle begins", type: "Algorithm / slow and fast pointers", tags: ["Abuse & resilience"],
+      prompt: "Determine whether a singly linked list loops and, if so, return the first node in the cycle.",
+      clarify: ["Compare node identity, not just value? May the list be modified?", "Need the entry node or only a yes/no answer?"],
+      example: "A -> B -> C -> D -> B loops; the entry is node B even if another node has the same value.",
+      steps: ["Move one pointer one link and another two links until they meet or the fast pointer reaches null.", "If they meet, reset one pointer to the head; now move both one link at a time. Their next meeting is the cycle entry.", "Why: at the first meeting, the fast pointer's extra travel is a whole number of cycle lengths. The distance from head to entry therefore matches the meeting point's distance to entry modulo the cycle length."],
+      complexity: "O(n) time and O(1) extra space for n distinct reachable nodes, including the noncyclic prefix and cycle.",
+      edges: ["No cycle; self-loop; cycle starting at head; equal node values; null head."],
+      security: ["Do not traverse untrusted pointer-like structures indefinitely; detect loops and impose a work budget for malformed inputs."]
+    },
+    {
+      id: "remove-nth", title: "Remove the Nth node from the end of a list", type: "Algorithm / two-pointer gap", tags: ["Data safety"],
+      prompt: "Remove the Nth node from the end of an acyclic singly linked list in one forward traversal.",
+      clarify: ["Is N guaranteed to be between 1 and list length?", "May links be changed, and must invalid N leave the list untouched?"],
+      example: "A -> B -> C -> D, N=2 removes C, producing A -> B -> D.",
+      steps: ["Place a temporary dummy node before the head. Start fast and slow there; move fast N links, rejecting invalid N before mutation.", "Move both until fast is the last node. Their fixed N-link separation leaves slow just before the node to remove.", "Bypass slow.next and return dummy.next. The dummy handles removing the original head without a special pointer case."],
+      complexity: "O(L) time and O(1) extra space for a list of L nodes; the gap setup plus traversal still visits at most a constant multiple of L links.",
+      edges: ["N=1; N=L; N<=0; N>L; empty list; single node; cyclic input outside the contract."],
+      security: ["Do not partially mutate data before validating the request. Concurrent mutation needs separate ownership or synchronization."]
+    },
+    {
+      id: "tree-serialization", title: "Serialize a binary tree and reconstruct it", type: "Algorithm / tree traversal", tags: ["Data safety", "Abuse & resilience"],
+      prompt: "Encode a binary tree so its values and exact left/right structure can be reconstructed.",
+      clarify: ["Which value types and delimiter/escaping rules apply?", "Is the input a true tree, or can it contain shared nodes and cycles?"],
+      example: "Root 1 with left child 2 and no right child can be preorder tokens [1, 2, null, null, null]; null markers preserve missing children.",
+      steps: ["Visit node, left subtree, right subtree; emit an explicit null marker for a missing node. Use an unambiguous length-delimited or standard structured encoding.", "To decode, consume a token: null means no node; otherwise create a node and recursively decode exactly its left and right children.", "Reject missing or trailing tokens. Values alone are not enough: null markers make the shape recoverable."],
+      complexity: "O(n) visits and O(h) recursion space for n nodes and height h; encoded storage is O(b+n) for b total value bytes plus markers. Byte parsing/serialization costs O(b+n).",
+      edges: ["Empty tree; skewed deep tree; duplicate values; delimiter in value; truncated input; extra tokens."],
+      security: ["Limit input bytes, depth, and node count before allocating; never deserialize arbitrary executable object types."]
+    },
+    {
+      id: "validate-bst", title: "Validate a binary search tree", type: "Algorithm / ancestor bounds", tags: ["Data safety"],
+      prompt: "Check that every node in a binary search tree is greater than all nodes in its left subtree and less than all nodes in its right subtree.",
+      clarify: ["Are duplicate keys allowed, and on which side?", "Can values equal the minimum or maximum representable number?"],
+      example: "Root 10, left child 5, and 5's right child 12 is invalid: 12 is locally above 5 but violates ancestor 10's upper bound.",
+      steps: ["Traverse with optional lower and upper bounds inherited from ancestors.", "Reject any node outside its allowed range; send its value as the upper bound to its left child and lower bound to its right child.", "Use exclusive bounds for the no-duplicates rule and optional bounds instead of unsafe numeric sentinels. Every node must satisfy all ancestors, not just its parent."],
+      complexity: "O(n) time and O(h) stack space for n nodes and height h; h can be n in a skewed tree.",
+      edges: ["Duplicates; extreme values; empty tree; deep skew; cycle if the input is not actually a tree."],
+      security: ["Validate structure and cap depth on untrusted trees; use an explicit stack if recursion could exhaust the runtime stack."]
+    },
+    {
+      id: "lowest-common-ancestor", title: "Find the lowest common ancestor of two tree nodes", type: "Algorithm / recursive tree search", tags: ["Access control"],
+      prompt: "In a binary tree, find the deepest node whose subtree contains both target nodes.",
+      clarify: ["Are both targets guaranteed present? Can one be the ancestor of the other?", "Are targets node identities or possibly duplicated values?"],
+      example: "In root A with children B and C, the lowest common ancestor of B and C is A; for B and a child of B, it is B.",
+      steps: ["For each subtree, report whether either target was found and any established common ancestor.", "If targets are guaranteed present, the classic recursion returns a target when reached; nonempty results from both children identify the ancestor, otherwise pass the one result upward.", "Without that guarantee, track found-target flags (including the current node) and require both before returning an answer. One found node alone must not masquerade as an ancestor of a missing node."],
+      complexity: "O(n) time and O(h) stack space for n nodes and tree height h. Worst-case h=n.",
+      edges: ["Missing target; same target twice; ancestor target; duplicate values; empty tree."],
+      security: ["If the tree models organizational resources, sharing an ancestor does not grant access to either target; authorization remains separate."]
+    },
+    {
+      id: "count-islands", title: "Count separate islands in a grid", type: "Algorithm / connected components", tags: ["Abuse & resilience"],
+      prompt: "Count connected groups of land cells in a rectangular grid, using only up/down/left/right adjacency.",
+      clarify: ["Do diagonals connect? Can visited land be marked in the input?", "Is the grid rectangular and bounded?"],
+      example: "Rows [1,1,0] and [0,0,1] contain two islands with four-direction adjacency.",
+      steps: ["Scan all cells. Each unvisited land cell starts one new island.", "Explore that cell's reachable land using a queue or explicit stack; mark when adding a cell so it is not added repeatedly.", "Once exploration finishes, all cells in that connected component are marked. Continue scanning; only a different component can start another island."],
+      complexity: "O(R*C) time and O(R*C) worst-case auxiliary space for R rows and C columns, due to the worklist and/or visited set. In-place marking does not make the worklist constant-space.",
+      edges: ["No land; all land; diagonally touching cells; one row; ragged input; very large component."],
+      security: ["Bound dimensions before allocation, and avoid unbounded recursive flood fill on externally supplied grids."]
+    },
+    {
+      id: "union-find", title: "Track connected groups as links are added", type: "Algorithm / disjoint sets", tags: ["Access control", "Abuse & resilience"],
+      prompt: "Support repeated operations that connect two items or ask whether two items are already in the same group.",
+      clarify: ["Only additions, or must links be deleted too?", "Are all item IDs known in advance, and should duplicate links be ignored?"],
+      example: "Connect A-B, then B-C: A and C are connected. D is separate until a link joins it.",
+      steps: ["Initially each item is its own parent/root. A find operation follows parents to the group's representative.", "When connecting roots, attach the smaller tree to the larger. While finding, shorten traversed paths to the root (path compression).", "Two items are connected exactly when their representatives match. This represents membership efficiently but does not remember a path or support arbitrary deletions directly."],
+      complexity: "O(n) initialization plus O(m * alpha(n)) amortized time for m operations on n items with union by size and path compression; alpha grows extremely slowly. O(n) space.",
+      edges: ["Self-link; repeated link; unknown ID; isolated item; deletion request requiring a different approach."],
+      security: ["Connectivity is not permission inheritance. Keep access rules separate and validate item IDs before indexing parent arrays."]
+    },
+    {
+      id: "subsets", title: "Generate every subset of a small set", type: "Algorithm / backtracking", tags: ["Abuse & resilience"],
+      prompt: "Return all subsets of a list of distinct items, including the empty subset.",
+      clarify: ["Are input values distinct? Does result order matter?", "How small is n, and can output be streamed rather than stored?"],
+      example: "[A, B] -> [], [A], [B], [A, B].",
+      steps: ["At each position make two choices: exclude the item or include it in the current selection.", "Explore both choices, undoing the inclusion when returning; this is backtracking, reusing one working selection.", "At the end, copy the selection into output. Every subset corresponds to exactly one include/exclude choice sequence, so none is missing or repeated for distinct input."],
+      complexity: "O(n * 2^n) time and output space when materializing all subsets of n distinct items; O(n) recursion/current-selection workspace beyond output. Streaming reduces retained output, not total work.",
+      edges: ["Empty input yields one empty subset; duplicate input needs dedup rules; large n quickly becomes infeasible."],
+      security: ["Enforce a small n/output budget before enumerating; exponential expansion is a resource-exhaustion risk."]
+    },
+    {
+      id: "word-search", title: "Find a word along adjacent grid cells", type: "Algorithm / backtracking search", tags: ["Abuse & resilience"],
+      prompt: "Determine whether a word can be traced through horizontal/vertical neighboring cells without reusing a cell.",
+      clarify: ["Are diagonals excluded and matching case-sensitive?", "What does an empty word mean, and may the grid be temporarily marked?"],
+      example: "Grid rows [A,B] and [C,D]: ABD exists via top-left, top-right, bottom-right. ABA fails because A would need to be reused.",
+      steps: ["Try starting at each cell matching the first character.", "Match the next character in an unused neighbor, mark the current cell for this path, and explore. Undo the mark when returning so another candidate path can use it.", "Stop on a full match. Marking is per path, not global: the same cell may be legitimate in a different attempted route."],
+      complexity: "A safe upper bound is O(R*C*4^L) time for R rows, C columns and word length L; O(min(L,R*C)) recursion/path space with in-place marking. A separate visited grid adds O(R*C).",
+      edges: ["Word longer than cell count; repeated letters; empty word; one cell; restoration after both success and failure."],
+      security: ["Cap grid and word sizes and use cancellation/work budgets; adversarial near-matches can trigger exponential search."]
+    },
+    {
+      id: "coin-change", title: "Find the fewest coins needed for an amount", type: "Algorithm / dynamic programming", tags: ["Data safety", "Abuse & resilience"],
+      prompt: "With unlimited coins of positive integer denominations, find the minimum coin count for a target amount or report impossible.",
+      clarify: ["Unlimited reuse? Positive denominations and nonnegative target?", "Need only the count or the actual chosen coins?"],
+      example: "Coins [1,3,4], amount 6 -> two coins [3,3]. Greedily taking 4 first would use three coins [4,1,1].",
+      steps: ["Store best[a], the fewest coins for amount a. Set best[0]=0 and other amounts to unreachable.", "For amounts increasing from 1 to target, try each coin c<=a. If a-c is reachable, consider best[a-c]+1.", "Take the minimum. The last coin leaves a smaller solved amount, so every possible last choice is considered. Store the winning coin too if reconstruction is needed."],
+      complexity: "O(A*d) time and O(A) space for target amount A and d denominations. This is pseudo-polynomial: it depends on A's value, not just the number of bits used to encode A.",
+      edges: ["Amount zero; impossible target; zero/negative denomination must be rejected; duplicate coins; huge target."],
+      security: ["Limit the target before allocating the table. Use integer minor units for monetary inputs, not floating-point equality."]
+    },
+    {
+      id: "edit-distance", title: "Measure the minimum edits between two strings", type: "Algorithm / dynamic programming", tags: ["Abuse & resilience", "Data safety"],
+      prompt: "Find the fewest single-character insertions, deletions, and substitutions needed to turn one string into another.",
+      clarify: ["Equal cost for all edits? What counts as a character in Unicode?", "Return distance only, or an edit sequence?"],
+      example: "cat -> cut needs one substitution; cat -> cats needs one insertion.",
+      steps: ["Define a table for the distance between each pair of prefixes. Empty-to-length-j requires j insertions; length-i-to-empty requires i deletions.", "If the last characters match, reuse the diagonal value. Otherwise take one plus the minimum of deletion, insertion, and substitution predecessor cells.", "For the distance alone, retain only the previous and current row. Each cell considers the possible final edit of an optimal transformation."],
+      complexity: "O(m*n) time for string lengths m and n; O(min(m,n)) row space for distance only. A straightforward table for reconstructing edits uses O(m*n) space.",
+      edges: ["Empty strings; identical strings; composed accents; long inputs; unequal edit costs changing the recurrence."],
+      security: ["Do not use string similarity as proof of identity. Bound both lengths to prevent quadratic work on public endpoints."]
+    },
+    {
+      id: "nonadjacent-sum", title: "Choose the best total without adjacent items", type: "Algorithm / rolling dynamic programming", tags: ["Data safety"],
+      prompt: "Choose numbers from a line so no two chosen positions are adjacent and their sum is as large as possible.",
+      clarify: ["Is choosing nothing allowed? Can values be negative?", "Are the first and last positions adjacent, or is this a line rather than a circle?"],
+      example: "[2,7,9,3,1] -> 12 by choosing 2, 9, and 1.",
+      steps: ["Keep the best sum through the previous item and through the item before that; start both at zero if choosing nothing is allowed.", "For each value, compare skipping it (previous best) with taking it (value plus best from two positions back).", "Update the rolling values. If an item is taken, its immediate predecessor cannot be, so these two choices cover every legal optimal solution."],
+      complexity: "O(n) time and O(1) extra space for n values when returning only the sum; reconstructing a chosen set with a simple predecessor table uses O(n) space.",
+      edges: ["All negative with empty choice allowed -> zero; one item; ties; circular variant; nonempty choice requirement."],
+      security: ["Clarify constraints and overflow rules; this model does not resolve broader real-world scheduling or authorization conflicts."]
+    },
+    {
+      id: "trie-prefix", title: "Support dictionary prefix lookup", type: "Algorithm / trie", tags: ["Access control", "Abuse & resilience"],
+      prompt: "Store words and answer whether any stored word starts with a given prefix.",
+      clarify: ["Only existence, or suggestions ranked by popularity?", "What alphabet, case, and normalization rules apply?"],
+      example: "After inserting cat, car, and dog, prefix ca exists; cab does not. ca need not be a complete stored word.",
+      steps: ["Build a trie: a tree where each edge holds a character and a path from the root spells a prefix.", "Insert each word by creating missing character edges; mark its final node so complete words differ from prefixes.", "To check a prefix, follow its characters. Missing an edge means false; reaching the end means true. Enumerating suggestions requires additional traversal and output work."],
+      complexity: "With expected O(1) child-map operations, building costs O(S), where S is total inserted characters; prefix check O(p) for prefix length p; O(S) nodes in the worst case. Suggestion enumeration adds visited nodes and returned text size.",
+      edges: ["Empty prefix; word is prefix of another; duplicate insert; Unicode normalization; highly branching inputs."],
+      security: ["Suggestions can expose hidden names. Scope indexes by allowed resources and limit returned candidates and traversal work."]
+    },
+    {
+      id: "next-warmer", title: "Find the next higher reading for each position", type: "Algorithm / monotonic stack", tags: ["Data safety"],
+      prompt: "For each daily temperature, return how many days until a strictly warmer one, or zero if none follows.",
+      clarify: ["Strictly greater, not equal? Return waiting distance or the next value?", "Is input a finite batch rather than a stream that may never finish?"],
+      example: "[70,71,69,72] -> [1,2,1,0].",
+      steps: ["Keep a stack of unresolved indices whose temperatures decrease or stay equal from bottom to top.", "For a new reading, pop every strictly lower top reading and set its answer to current index minus popped index.", "Push the current index. The first later reading that pops an index is its first strictly warmer one; any nearer warmer reading would already have popped it."],
+      complexity: "O(n) total time and O(n) stack/output space for n readings: each index is pushed and popped at most once despite the nested loop.",
+      edges: ["Equal readings; decreasing input; increasing input; negative temperatures; last item has no later reading."],
+      security: ["An endless decreasing stream retains unresolved items indefinitely; define a retention horizon before using this as an online service."]
+    },
+    {
+      id: "window-maximum", title: "Find the maximum in every fixed-size sliding window", type: "Algorithm / monotonic deque", tags: ["Abuse & resilience"],
+      prompt: "For every contiguous window of K numbers, return its maximum without rescanning the entire window.",
+      clarify: ["Require 1<=K<=n, or define output for larger windows?", "Need only the maximum value or the earliest index when values tie?"],
+      example: "[1,3,-1,2], K=3 -> [3,3].",
+      steps: ["Maintain a double-ended queue of candidate indices with values decreasing from front to back.", "Remove expired indices from the front. Before adding a new index, remove smaller values from the back: the new larger value expires later, so those candidates can never win.", "After the first full window, its maximum is at the front. Keep equal values if the earliest-index tie rule matters; otherwise dropping older equal candidates is valid."],
+      complexity: "O(n) total time, O(K) deque space, and O(n-K+1) output space for n values and valid window length K. Each index enters and leaves at most once.",
+      edges: ["K=1; K=n; invalid K; repeated maxima; all decreasing; negative values."],
+      security: ["Bound K and n before allocation; return explicit validation errors rather than silently changing the requested window."]
     }
   ],
   "system-design": [
@@ -582,6 +836,231 @@ const bank = {
       steps: ["Requirements: clarify the actual workflow, user, data classification, decision owner, success measure, and what the one-week date truly requires.", "Scale/SLO: size pilot versus production separately; agree on reliability, model quality, cost ceilings, support hours, and rollback/recovery expectations.", "API/data: define a small stable interface, configuration/secrets ownership, data contracts, and a boundary between reusable core and customer-specific adapters.", "Flow: build one end-to-end path first. Add controlled identity, data access, observability, and deployment automation before expanding capabilities.", "Boundaries: threat-model the data/tool flows with security partners; keep real data and write actions out of the demo unless approved controls are ready.", "Failures/visibility: test authorization, bad inputs, dependency/model failures, recovery, and adversarial content. Add CI/CD checks and measurable release/rollback gates.", "Rollout/handoff: propose a limited pilot if production criteria cannot be met. Assign an operational owner; deliver runbooks, architecture decisions, training, support escalation, and a backlog with explicit acceptance."],
       tradeoffs: ["A thin supported slice is more valuable than a broad fragile demo; explicitly defer nice-to-have scope.", "Reusable assets reduce future work, but premature generalization can delay the first customer outcome; extract stable boundaries after learning."],
       security: ["A prototype label does not exempt real customer data or actions from security requirements.", "Optional Azure building blocks should follow responsibilities: a durable broker for decoupling, a query store for analysis, identity for access, and monitoring for operations."]
+    },
+    {
+      id: "notifications", title: "Design a multi-channel notification service", tags: ["Data safety", "Abuse & resilience"],
+      prompt: "Send useful email, text-message, and in-app notifications without flooding users or losing critical messages.",
+      example: "Assume 100,000 recipients and a burst of 10,000 alerts in one minute. A delivery receipt means provider acceptance, not proof the person read it.",
+      architecture: "Business event -> notification intent -> preference/policy check -> per-channel queues -> provider adapters -> delivery status",
+      steps: ["Requirements: separate urgent operational notices from optional updates; agree on consent, quiet hours, localization, and what delivery success means.", "Scale: estimate recipients times channels and burst fan-out; set deadlines per priority and provider throughput budgets.", "API/data: create an intent with tenant, recipient reference, template version, priority, expiry, and deduplication key; keep channel attempts separate.", "Flow: persist intent, resolve current preferences, render approved templates, queue fairly, and reconcile provider receipts. Use provider idempotency where supported.", "Boundaries: authorize recipient lists and template edits; keep secrets and sensitive case details out of notification bodies and lock-screen previews.", "Failures: cap retries, expire stale notices, handle provider outages and duplicate receipts; measure queue age, bounce rate, opt-outs, and actual user outcomes.", "Rollout: pilot one channel, test failover without double-sending, and hand over template ownership, escalation rules, and provider runbooks."],
+      tradeoffs: ["Immediate fan-out is fast but bursts overwhelm providers; batching reduces load but adds delay.", "Fallback channels improve reach but may duplicate notices or violate preferences unless policy is checked again."],
+      security: ["A link to a protected case still needs authorization when opened; possession of a notification is not access.", "Protect unsubscribe/preferences from unauthorized changes and avoid exposing recipient lists."]
+    },
+    {
+      id: "fulltext-search", title: "Design full-text search for customer support records", tags: ["Access control", "Data safety", "Abuse & resilience"],
+      prompt: "Let support staff search tickets by words, filters, and time, with predictable freshness and access controls.",
+      example: "Assume 5 million tickets and a two-minute indexing target. A newly restricted ticket must not remain readable through old search snippets.",
+      architecture: "Ticket database -> change log -> indexer -> inverted index -> permission-aware query API -> authorized snippets",
+      steps: ["Requirements: identify exact filters, ranking expectations, languages, freshness, and whether staff may see all or only assigned records.", "Scale: estimate indexed text bytes, update rate, query concurrency, and expensive wildcard/aggregation workloads; choose latency and freshness objectives.", "API/data: expose bounded query/filter/sort parameters and cursors; index tenant, ticket ID/version, selected fields, and permission metadata.", "Flow: build an inverted index mapping terms to matching documents; apply tenant and access constraints before returning hits, snippets, counts, or facets.", "Boundaries: revalidate current access when permission metadata can be stale; restrict administrative queries and do not send raw private search text to unrelated analytics.", "Failures: track index lag and missed deletes, retry idempotent updates, handle hot terms, and rebuild into a new index before switching an alias.", "Rollout: compare relevance on representative queries, shadow query traffic safely, and document refresh limits, reindex procedures, and ranking ownership."],
+      tradeoffs: ["Search indexes accelerate text queries but introduce a second, eventually consistent copy of data.", "Rich fuzzy/wildcard queries improve usability but can be expensive; constrain syntax and query work rather than allowing unrestricted queries."],
+      security: ["Filtering visible rows after returning totals still leaks hidden records through counts or facets.", "Use structured query construction, not concatenated user text in an unrestricted search DSL (domain-specific language)."]
+    },
+    {
+      id: "secure-upload", title: "Design large file upload and malware-safe processing", tags: ["Data safety", "Access control", "Abuse & resilience"],
+      prompt: "Customers upload large documents for processing without exposing untrusted files to other users or workers prematurely.",
+      example: "Assume files up to 2 GB and resumable uploads. A file is not downloadable merely because its last chunk arrived.",
+      architecture: "Authorized upload request -> scoped multipart object upload -> quarantine -> verification/scanning -> approved processing -> controlled download",
+      steps: ["Requirements: define allowed formats, maximum size, resume behavior, retention, and who may read uploaded or derived content.", "Scale: estimate concurrent uploads, storage growth, scanning throughput, and time-to-ready rather than only upload speed.", "API/data: allocate server-generated object IDs and upload sessions with tenant, owner, size budget, expiry, checksum, and explicit quarantine/ready/rejected state.", "Flow: use narrowly scoped temporary upload capabilities; verify assembled size/checksum, scan in isolation, then publish an approved reference. Treat declared MIME type as a hint.", "Boundaries: keep quarantine private, prevent path traversal with generated storage keys, limit archive expansion, and authorize every download independently.", "Failures: expire abandoned parts, retry scans with bounded work, reject unsupported files explicitly, and monitor quarantine age and rejected-byte volume.", "Rollout: test malicious and truncated samples in a controlled environment, rehearse scanner outages, and hand off retention and incident procedures."],
+      tradeoffs: ["Direct object-store upload reduces application bandwidth but requires tight capability scope and finalization validation.", "Synchronous scanning simplifies readiness but stalls large files; asynchronous quarantine adds state yet keeps acceptance distinct from safety approval."],
+      security: ["A clean scan is not proof of harmless content; sandbox parsers and keep them patched.", "Do not give a bearer upload URL permission to list, overwrite unrelated files, or read the bucket."]
+    },
+    {
+      id: "job-scheduler", title: "Design a distributed scheduled-job service", tags: ["Abuse & resilience", "Access control"],
+      prompt: "Run customer jobs at specified times across multiple workers, including restarts and daylight-saving transitions.",
+      example: "Assume 50,000 schedules; '9 AM customer local time' and 'every 24 hours' are intentionally different contracts.",
+      architecture: "Schedule API -> versioned schedule store -> due-time partitions -> durable dispatch queue -> leased workers -> run history",
+      steps: ["Requirements: clarify calendar versus interval schedules, missed-run policy, overlap, cancellation, time zones, and tolerated lateness.", "Scale: estimate due jobs per second and synchronized peaks; set dispatch-lag objectives and isolate long-running jobs from dispatchers.", "API/data: store schedule version, timezone, next due time, policy, and a unique run identity such as schedule/version/planned occurrence.", "Flow: atomically claim due occurrences, durably enqueue them, then advance schedules safely; workers lease runs and use idempotent effects where possible.", "Boundaries: authorize schedule creation and execution separately; a saved schedule must not preserve permissions the owner has since lost.", "Failures: handle expired leases, delayed clocks, crash recovery, cancellation races, and retry exhaustion; monitor lateness, duplicate attempts, and stuck runs.", "Rollout: test clock/timezone cases and restarts, canary a low-risk tenant, and document replay/missed-run choices with customer operators."],
+      tradeoffs: ["Polling due-time indexes is simple but introduces delay; finer-grained dispatch improves punctuality at extra load.", "Allowing overlapping runs improves catch-up but may corrupt nonconcurrent work; serial execution can build backlog."],
+      security: ["A lease does not prevent an old worker from continuing; use fencing/version checks at affected resources where supported.", "Bound job concurrency and execution duration per tenant, not just total schedule count."]
+    },
+    {
+      id: "feature-flags", title: "Design feature flags and controlled customer rollouts", tags: ["Access control", "Abuse & resilience"],
+      prompt: "Release a feature to selected tenants and gradually expand it with a dependable emergency off switch.",
+      example: "Assume a 1% tenant rollout. Stable hashing of tenant ID plus flag salt keeps assignment consistent across requests.",
+      architecture: "Reviewed flag console -> versioned rules -> distribution/cache -> local deterministic evaluator -> exposure/outcome metrics",
+      steps: ["Requirements: agree on targeting units, default behavior, kill-switch delay, and how success/failure changes the rollout decision.", "Scale: estimate evaluation rate versus rule update rate; avoid a remote call per hot-path evaluation when bounded staleness is acceptable.", "API/data: model flag version, typed value, targeting rules, rollout seed, owner, expiry, and audit history. Define unknown-rule behavior.", "Flow: distribute validated snapshots, evaluate stable cohorts locally, record limited exposure metadata, and expand only against agreed health thresholds.", "Boundaries: restrict production flag edits and audit them; never use a client-visible flag to grant authorization or reveal secret targeting data.", "Failures: retain a defined last-known-good snapshot or safe default; monitor version lag, evaluation errors, and per-cohort failures.", "Rollout: rehearse an off switch and stale-client behavior, assign cleanup deadlines, and remove temporary flags after rollout."],
+      tradeoffs: ["Local evaluation is fast and resilient but rule updates are not instantly global.", "Many targeting rules enable precise experiments but create combinations that are hard to test; constrain rule complexity and flag lifetimes."],
+      security: ["A disabled button is not a denied server operation. Enforce access checks even when the flag is on.", "Emergency disable has a propagation window; higher-risk operations may need a fresh server-side decision."]
+    },
+    {
+      id: "collaboration", title: "Design real-time collaborative editing", tags: ["Access control", "Data safety", "Abuse & resilience"],
+      prompt: "Several people edit a shared incident document and see each other's changes without silently losing work.",
+      example: "Assume 20 editors per document. Two inserts at the same position need a deterministic ordering rule, not last-write-wins on the whole document.",
+      architecture: "Authorized editor -> persistent connection -> document coordinator -> ordered operation log -> merge engine/snapshot -> subscribers",
+      steps: ["Requirements: clarify offline editing, supported operations, conflict UX, history retention, and read/comment/edit roles.", "Scale: estimate active documents, edits per second, fan-out, and acceptable collaboration latency; partition ownership by document.", "API/data: give each operation a unique ID, actor, document version/context, and typed edit; store snapshots plus a bounded replay log.", "Flow: use an established operational transformation or conflict-free replicated data type approach; order/merge operations, acknowledge durable acceptance, and reconnect from a version.", "Boundaries: authorize subscription and every edit; revoke sessions or recheck permissions when sharing changes, and sanitize rendered rich text.", "Failures: deduplicate replayed operations, detect gaps, resync from snapshots, and expose unsupported conflicts; monitor reconnect storms and coordinator hot spots.", "Rollout: start with a small editing model, simulate concurrent/offline edits, and hand over recovery, export, and document ownership tools."],
+      tradeoffs: ["Server-authoritative sequencing simplifies online collaboration but depends on coordinator availability.", "Offline convergence improves resilience but introduces metadata, complex semantics, and conflicts with deletion/revocation requirements."],
+      security: ["Do not broadcast a document to a connection merely because it knows the document ID.", "Revocation cannot erase content already downloaded; define offline data limits and communicate that boundary."]
+    },
+    {
+      id: "distributed-cache", title: "Design a shared cache for a high-traffic API", tags: ["Access control", "Data safety", "Abuse & resilience"],
+      prompt: "Reduce database load while keeping cached results sufficiently fresh and preventing a cache outage from taking down the service.",
+      example: "Assume 90% of reads target 1% of keys; a simultaneous expiry of that hot set could overwhelm the database.",
+      architecture: "Authorized API -> tenant/context cache key -> cache lookup -> bounded database read -> versioned cache fill",
+      steps: ["Requirements: classify cacheable data, permitted staleness, invalidation triggers, and which operations require authoritative reads.", "Scale: estimate object size, hit rate, memory, hot-key load, and the database capacity available during cache failure.", "API/data: define tenant/resource/version keys, expiry, maximum object bytes, and miss/error semantics; cache keys include permission-dependent context when needed.", "Flow: start with cache-aside reads; coalesce concurrent fills, randomize expiry, and invalidate/version after writes with a plan for races.", "Boundaries: reauthorize protected reads outside the cache; avoid caching tokens or shared personalized results, and protect administrative flush access.", "Failures: use bounded fallback and admission control, monitor hit rate, stale reads and fill latency, and prevent an older fill from replacing a newer version.", "Rollout: shadow hit/miss behavior, simulate eviction/store outages, and document capacity, invalidation, and emergency bypass limits."],
+      tradeoffs: ["Long expiry improves hit rate but increases stale-data exposure; short expiry shifts load to the database.", "Strong freshness needs coordination or authoritative reads; simple cache-aside alone cannot guarantee read-after-write across races."],
+      security: ["Encryption of cache transport does not fix a missing tenant component in the key.", "Do not serve revoked access from a stale cached allow decision."]
+    },
+    {
+      id: "durable-workflows", title: "Design a durable business workflow engine", tags: ["Abuse & resilience", "Access control"],
+      prompt: "Coordinate multi-step onboarding across services, including pauses for humans, retries, and partial completion.",
+      example: "Assume onboarding creates a workspace, requests approval, then provisions a connector. Approval may take two days while workers restart.",
+      architecture: "Workflow API -> durable state/history -> task queues + timers -> scoped activities -> completion events -> next state",
+      steps: ["Requirements: define business states, deadlines, cancellation, human approvals, and which completed actions are reversible.", "Scale: size open workflows, state transitions, long-lived timers, and history growth; response latency differs from total business completion time.", "API/data: create a workflow with versioned definition, tenant, actor, correlation ID, and typed inputs; store each step's attempt and result durably.", "Flow: use a durable state machine or proven workflow framework; schedule activities from recorded state, use stable operation IDs, and version definitions for running instances.", "Boundaries: authorize transitions and callbacks, bind approvals to exact scope, and use current credentials/permissions for each external activity.", "Failures: retry transient steps, reconcile ambiguous effects, run explicit compensations where valid, and expose stuck states and operator actions.", "Rollout: exercise crashes between steps, version upgrades, and manual recovery; provide runbooks that do not bypass the state machine."],
+      tradeoffs: ["Central orchestration clarifies progress but couples services to a workflow contract.", "Compensation repairs some effects but is not a database rollback; irreversible actions need different ordering or approval gates."],
+      security: ["A callback must prove which workflow step it is authorized to complete, not just supply a valid-looking ID.", "Keep secrets out of durable history; store references and restrict sensitive inputs/outputs."]
+    },
+    {
+      id: "model-gateway", title: "Design an enterprise model gateway", tags: ["AI safety", "Data safety", "Access control"],
+      prompt: "Give several applications a governed interface to approved AI models with usage limits, routing, and observable failures.",
+      example: "Assume two approved providers with different region and data policies. A provider outage must not silently route restricted prompts to an unapproved region.",
+      architecture: "Application identity -> policy/admission -> model routing -> provider adapter -> bounded streaming response -> safe usage metrics",
+      steps: ["Requirements: identify allowed models/data classes, quality needs, streaming, residency, and whether fallback is allowed for each application.", "Scale: estimate concurrent requests, input/output token budgets and provider quotas; budget end-to-end latency and cost per completed task.", "API/data: define a versioned request contract, policy context, model choice, maximum output, timeout, and request ID; normalize errors without hiding provider limitations.", "Flow: validate identity and policy, reserve budget, choose an allowed model, adapt the protocol, and reconcile actual usage after success or cancellation.", "Boundaries: keep provider keys server-side; restrict model/tool selection and destinations. Minimize prompt logging and explicitly configure retention.", "Failures: handle stream interruption, quota exhaustion and provider timeouts; do not blindly retry after tool effects, and measure quality as well as availability.", "Rollout: evaluate routing changes on representative tasks, canary policy versions, and document fallbacks, quota ownership, and emergency provider disable."],
+      tradeoffs: ["A uniform API simplifies clients but can hide model-specific capabilities and error semantics.", "Fallback improves availability but may change quality, cost, residency, or safety behavior; permit it only within explicit policy."],
+      security: ["Gateway filtering does not guarantee prompt-injection prevention or authorize downstream tools.", "Treat model output as untrusted data and enforce action permissions in the consuming service."]
+    },
+    {
+      id: "evaluation-platform", title: "Design a release evaluation platform for AI applications", tags: ["AI safety", "Data safety", "Abuse & resilience"],
+      prompt: "Prevent a prompt, model, or retrieval change from shipping without evidence about task quality and safety regressions.",
+      example: "Assume 500 reviewed cases per release plus a small protected holdout. A 95% answer score must not mask even one severe cross-tenant access failure.",
+      architecture: "Versioned candidate + approved dataset -> isolated runner -> deterministic checks + human/model review -> comparison report -> release gate",
+      steps: ["Requirements: define tasks, unacceptable failures, quality thresholds, and who adjudicates ambiguous answers; separate offline evidence from production outcomes.", "Scale: estimate cases times variants times repeated samples, model cost, and gate completion time; cap concurrency and retain reproducible artifacts.", "API/data: version dataset, prompts, model IDs/settings, retrieval corpus, scoring rubric, and run metadata; record evidence without unnecessary sensitive payloads.", "Flow: run baseline and candidate under comparable conditions, combine exact checks with reviewed judgments, and inspect subgroup failures and uncertainty.", "Boundaries: control dataset access, prevent holdout leakage into tuning, isolate tool execution, and test denied-access and injection scenarios without real destructive effects.", "Failures: classify flaky infrastructure separately from model regressions; calibrate automated judges against humans and monitor score drift and missing test coverage.", "Rollout: block severe failures, canary candidates that pass, collect reviewed production feedback, and hand off dataset maintenance and rollback thresholds."],
+      tradeoffs: ["Large datasets improve coverage but increase cost and stale-label maintenance; keep a fast critical suite plus deeper scheduled runs.", "Model-based grading scales better than human review but can be biased or manipulated; do not let one uncalibrated judge own the release decision."],
+      security: ["A passing suite is evidence for tested cases, not a guarantee of universal safety.", "Do not promote sensitive production transcripts directly into shared test data without approved minimization and review."]
+    },
+    {
+      id: "connector-sync", title: "Design incremental sync from a customer SaaS system", tags: ["Access control", "Data safety", "Abuse & resilience"],
+      prompt: "Keep an approved local copy of customer records current despite source throttling, permission changes, and expiring sync tokens.",
+      example: "Assume a million source records, 1,000 changes/hour, and delta tokens that expire after seven days.",
+      architecture: "Authorized connector -> bounded initial snapshot -> source delta cursor -> durable change inbox -> versioned upserts/deletes -> reconciliation",
+      steps: ["Requirements: agree on allowed objects/fields, freshness, deletion propagation, permissions, residency, and source API limitations.", "Scale: estimate initial-backfill duration, incremental traffic and per-tenant quotas; keep large backfills from starving current updates.", "API/data: store connector identity reference, tenant, source object/version, sync generation, cursor, and tombstones for deletes.", "Flow: checkpoint the delta cursor only after corresponding changes are durably recorded; apply idempotent versioned updates and periodically reconcile against the source.", "Boundaries: request minimal source scopes, protect tokens in a secret store, and carry source access restrictions into downstream reads; do not broaden access during sync.", "Failures: respect retry guidance, detect cursor expiry and resnapshot with reconciliation, handle permission-loss versus deletion carefully, and monitor freshness and revoke lag.", "Rollout: test initial load, source deletions, token rotation and revoked permissions; give customers explicit freshness limits and a pause/offboard procedure."],
+      tradeoffs: ["Polling is predictable but costs API calls and latency; webhooks improve freshness yet still need reconciliation for missed changes.", "A complete mirror enables fast local queries but adds retention, deletion, and access-control responsibility."],
+      security: ["Source credentials authorize a connector's access, not every downstream user's access.", "Never assume 'record not returned' always means deleted; pagination, throttling or permission changes can also hide it."]
+    },
+    {
+      id: "short-links", title: "Design an expiring short-link service", tags: ["Abuse & resilience", "Access control", "Data safety"],
+      prompt: "Create short URLs for approved resources, with expiry, abuse controls, and predictable redirects.",
+      example: "Assume 100 reads per write and links that expire after seven days. A short link to a private document must still require the document's access check.",
+      architecture: "Create API -> destination validation -> unique code store -> cached redirect lookup -> target resource authorization",
+      steps: ["Requirements: decide public versus internal links, custom aliases, expiry, editability, analytics, and the consequences of malicious destinations.", "Scale: estimate link creation, redirect throughput, retention and popular-link hotspots; prioritize redirect latency and availability.", "API/data: store unique random code, owner/tenant, approved destination, expiry and status; use a uniqueness constraint and retry code collisions.", "Flow: validate the destination under policy, create the mapping, and return a redirect only for active unexpired links; bound cache staleness on revocation.", "Boundaries: restrict creation, reject unsafe URL schemes, avoid unrestricted redirects in login flows, and do not make a short code an authorization substitute.", "Failures: handle cache/store outages explicitly, avoid caching expired redirects, and monitor abuse reports, not-found rates and redirection failures.", "Rollout: test expiration and emergency disable, pilot allowed destination domains, and hand over abuse response and retention ownership."],
+      tradeoffs: ["Random codes are harder to enumerate than sequential IDs but still need access controls and enough entropy.", "Permanent redirect caching is efficient but makes revocation harder; choose redirect/cache policy to match mutability and expiry."],
+      security: ["If generating previews server-side, isolate fetching and block internal-network access to prevent server-side request forgery.", "Analytics can expose private destination identifiers; minimize stored URLs and restrict access."]
+    },
+    {
+      id: "support-messaging", title: "Design durable customer support messaging", tags: ["Access control", "Data safety", "Abuse & resilience"],
+      prompt: "Customers and support agents exchange messages with history, reconnect, attachments, and read receipts.",
+      example: "Assume a client sends message X, loses the acknowledgement, then reconnects. Retrying X should not create a second message.",
+      architecture: "Authorized client -> conversation service -> durable per-conversation log -> realtime fan-out -> reconnect cursor/history",
+      steps: ["Requirements: define membership, retention, message edits/deletes, delivery/read meaning, moderation, and multi-device behavior.", "Scale: size active connections, messages/second, large conversations, and offline catch-up; separate durable storage from transient presence.", "API/data: use client-generated operation IDs, server conversation sequence numbers, sender identity, timestamps and attachment references; read state is separate.", "Flow: authorize membership, deduplicate sends, persist before acknowledging, and fan out; reconnect retrieves messages after the last confirmed cursor.", "Boundaries: check membership on sends, history and subscriptions; route attachments through scanning and restrict support access and exports.", "Failures: replay gaps from durable history, tolerate duplicate delivery, limit slow consumers, and monitor delivery latency and connection churn.", "Rollout: test reconnects and membership revocation, stage mobile/web clients, and document retention, moderation and incident handoff."],
+      tradeoffs: ["Per-conversation ordering is easier than global ordering and usually sufficient; huge rooms require special partitioning.", "Read receipts improve coordination but can reveal user behavior and require privacy-aware product choices."],
+      security: ["Encode rendered message content and treat links/attachments as untrusted.", "Removing a member must stop future delivery; previously downloaded history cannot be magically recalled."]
+    },
+    {
+      id: "inventory-reservations", title: "Design a reservation service that avoids overselling", tags: ["Abuse & resilience", "Access control"],
+      prompt: "Reserve limited seats or equipment during checkout while handling concurrent requests, expiry, and payment failures.",
+      example: "Assume one remaining seat and two simultaneous reservation requests. Only one may atomically decrement available capacity.",
+      architecture: "Reservation API -> transactional availability check -> expiring hold -> payment/order workflow -> confirm or release",
+      steps: ["Requirements: agree on what is reserved, hold duration, fairness, cancellation, and whether temporary unavailability is preferable to overselling.", "Scale: estimate hot-item contention and reservation throughput; define completion latency and how much stale availability the browsing UI may show.", "API/data: model inventory version/count, reservation ID, tenant/user, quantity, expiry and state; use stable operation keys for create/confirm/release.", "Flow: atomically check and reserve in the authoritative store using a transaction or conditional update; confirm and expire through competing state transitions so only one wins.", "Boundaries: authorize the item and reservation owner; price, quantity limits, and payment status must be trusted server-side facts.", "Failures: reconcile payment success after a timeout, retry idempotently, release expired holds conditionally, and monitor stranded holds and inventory invariant violations.", "Rollout: load-test the last-item race, test payment/expiry interleavings, and provide operator reconciliation tools with audited adjustments."],
+      tradeoffs: ["Strong coordination protects scarce stock but reduces availability during partitions; an eventually consistent counter can oversell.", "Long holds give customers time but reduce availability; short holds increase checkout friction and expiration races."],
+      security: ["Rate-limit hold creation to reduce inventory hoarding, but do not use rate limiting as the only fraud control.", "A database lock cannot roll back an external charge; use reconciliation and explicit refund/compensation policy."]
+    },
+    {
+      id: "configuration-service", title: "Design safe configuration distribution across a fleet", tags: ["Access control", "Abuse & resilience"],
+      prompt: "Update service settings across many running instances without one malformed configuration taking down every tenant.",
+      example: "Assume 2,000 instances. Roll out a new connection limit to one canary group before the rest of the fleet.",
+      architecture: "Reviewed typed change -> validated immutable config version -> staged distribution -> agent validation/activation -> health feedback",
+      steps: ["Requirements: classify hot-reloadable versus restart-required settings, consistency needs, approval roles, and rollback expectations.", "Scale: estimate instance count, update frequency and allowed propagation delay; make configuration reads independent of every normal request.", "API/data: version schemas and immutable snapshots; record target group, author, approvals, activation status, and last-known-good version.", "Flow: validate syntax and semantic constraints centrally and locally, stage delivery, atomically activate a complete version, and stop promotion on health regression.", "Boundaries: restrict and audit production changes; distribute secret references rather than embedding secrets into general configuration snapshots.", "Failures: handle incompatible binaries, partial rollout and disconnected agents; monitor version spread, rejected updates and service health.", "Rollout: test rollback compatibility before release, rehearse a bad configuration in a safe environment, and assign on-call ownership for stuck rollouts."],
+      tradeoffs: ["Push gives faster propagation but requires persistent delivery/reconnect handling; polling is simpler with bounded delay.", "All-at-once consistency can limit availability; staged rollout tolerates mixed versions only when application compatibility is designed."],
+      security: ["Authenticate config sources and verify integrity; a writable config path can become a powerful control channel.", "Do not silently treat an invalid new configuration as successfully applied; expose rejection and the active version."]
+    },
+    {
+      id: "bulk-export", title: "Design large, permission-safe data exports", tags: ["Data safety", "Access control", "Abuse & resilience"],
+      prompt: "Customers export millions of authorized records without timing out requests or leaking records through stale permissions.",
+      example: "Assume a 20 GB export takes 30 minutes. Permissions may change between request, generation, and download.",
+      architecture: "Authorized export request -> durable job -> snapshot/chunked query -> encrypted artifact -> fresh authorization -> expiring download",
+      steps: ["Requirements: define formats, snapshot consistency, permitted fields, data residency, maximum size, retention, and revocation behavior.", "Scale: estimate rows/bytes per job, concurrent exports, database pressure and completion-time targets; use per-tenant resource budgets.", "API/data: create job with actor, tenant, filter/schema version and snapshot marker; expose status and an artifact reference rather than blocking the request.", "Flow: read bounded chunks from an appropriate snapshot, checkpoint progress, generate the artifact privately, and release it only after policy checks.", "Boundaries: scope the query server-side, reauthorize generation/download, minimize exported fields, and use short-lived links with a documented revocation window.", "Failures: retry chunks without duplicate output, clean partial artifacts, handle changed permissions and snapshot expiry, and monitor row counts and export age.", "Rollout: test cancellation and permission loss, validate formats with customer tools, and document deletion, download auditing, and support escalation."],
+      tradeoffs: ["A stable snapshot is reproducible but can retain database versions and increase load.", "Direct signed downloads scale well but are bearer capabilities until expiry; proxy downloads allow more immediate access control at higher serving cost."],
+      security: ["Neutralize spreadsheet formula injection when exporting untrusted text to spreadsheet-oriented formats.", "An authorized query response does not imply permission to bulk-export every field or retain it indefinitely."]
+    },
+    {
+      id: "usage-metering", title: "Design trustworthy usage metering for customer billing", tags: ["Data safety", "Abuse & resilience", "Access control"],
+      prompt: "Turn service activity into explainable usage totals, credits, and invoices despite duplicates and late events.",
+      example: "Assume one model request emits two identical usage events after a retry; it should contribute once to the billable operation's meter.",
+      architecture: "Authoritative service events -> durable usage ledger -> dedup/version handling -> period aggregates -> pricing rules -> invoice review",
+      steps: ["Requirements: define billable units, rounding, free tiers, correction/dispute rules, and when a billing period becomes final.", "Scale: estimate events/day, late-arrival horizon and reconciliation windows; separate near-real-time dashboards from authoritative billing close.", "API/data: store operation ID, tenant, meter/version, quantity, event time and correction references; version price plans and use precise integer/decimal arithmetic.", "Flow: deduplicate on the defined billable identity, preserve an append-only correction trail, aggregate by event-time period, and reconcile against authoritative service counters.", "Boundaries: only trusted services produce billable records; restrict pricing changes and invoice adjustments with appropriate separation of duties.", "Failures: quarantine invalid quantities, detect gaps and duplicates, support late corrections/credits, and monitor reconciliation drift instead of silently finalizing incomplete data.", "Rollout: run shadow bills, compare known scenarios and customer expectations, and hand over dispute evidence, meter definitions and adjustment runbooks."],
+      tradeoffs: ["Immediate dashboards are useful but may be provisional; invoice accuracy can require a closing delay.", "Detailed ledgers enable disputes and replay but increase privacy/storage obligations; retain the minimum auditable facts."],
+      security: ["Do not trust client-reported tenant or quantity for billing without verification.", "Billing logs should identify operations without storing prompt bodies, credentials, or unnecessary personal content."]
+    },
+    {
+      id: "disaster-recovery", title: "Design regional disaster recovery for a customer service", tags: ["Data safety", "Access control", "Abuse & resilience"],
+      prompt: "Keep a critical service recoverable after a regional outage without assuming backups or replication are automatically enough.",
+      example: "Illustrative targets: recovery point objective (RPO) of 5 minutes of data loss and recovery time objective (RTO) of 1 hour; confirm these with the customer.",
+      architecture: "Primary service/store -> cross-region replication + isolated backups -> tested recovery environment -> controlled traffic failover",
+      steps: ["Requirements: agree on outage scenarios, RPO/RTO, residency, acceptable degraded behavior, and who may declare failover.", "Scale: estimate replicated write volume, recovery capacity and restore duration; include identity, secrets, queues, DNS and external dependencies.", "API/data: keep compatible schemas, replication positions and backup manifests; define write authority and conflict handling during a partition.", "Flow: choose active-passive or active-active based on consistency needs, provision recoverable infrastructure, and fence the old writer before activating a replacement where required.", "Boundaries: protect backups and recovery keys separately, restrict failover privileges, and ensure the recovery region meets the same access/data policies.", "Failures: test stale replicas, split-brain risk, corrupted/deleted data and dependency loss; measure actual restore time and data loss in drills.", "Rollout: perform controlled failover and failback rehearsals, document customer communication and reconciliation, and assign ongoing recovery-test ownership."],
+      tradeoffs: ["Synchronous cross-region replication reduces possible data loss but adds latency and can reduce write availability.", "Warm standby lowers cost compared with full active-active capacity but may take longer to scale and validate during recovery."],
+      security: ["Replication can faithfully copy corruption or malicious deletion; keep isolated, access-controlled recovery points.", "A backup that has never been restored is not verified recovery capability."]
+    },
+    {
+      id: "offline-sync", title: "Design offline-first field-service data synchronization", tags: ["Data safety", "Access control", "Abuse & resilience"],
+      prompt: "Field staff edit assigned work orders without reliable connectivity and safely reconcile changes later.",
+      example: "Assume two technicians edit the same work order offline. Merging their notes differs from resolving conflicting completion states.",
+      architecture: "Protected local store -> operation outbox -> authenticated sync API -> version/conflict resolution -> delta feed -> local reconciliation",
+      steps: ["Requirements: identify offline tasks, maximum offline duration, conflict UX, data sensitivity, and which actions must remain online-only.", "Scale: estimate device count, queued edits, reconnect bursts and delta-feed retention; bound local storage and sync batch sizes.", "API/data: use unique operation IDs, resource base versions, device/user context and tombstones; distinguish append-only notes from exclusive state transitions.", "Flow: persist local intents, sync idempotently, detect version conflicts, merge only fields with defined rules, and ask users to resolve consequential conflicts.", "Boundaries: encrypt local data using platform facilities, minimize cached records, and reauthorize pending edits when reconnecting; offline access has an explicit revocation limitation.", "Failures: handle clock skew, lost devices, expired delta cursors and partial batches; expose pending/failed edits and track sync lag and conflict rates.", "Rollout: test long offline periods and conflicting edits, stage a small field cohort, and hand over device recovery and conflict-support procedures."],
+      tradeoffs: ["Offline autonomy improves availability but permission revocation cannot reach a disconnected device immediately.", "Last-write-wins is simple but silently loses intent; domain-specific merges and human resolution cost more product effort."],
+      security: ["Device timestamps are not trusted authority for security-sensitive decisions.", "Do not replay an old privileged action just because it was permitted when first queued."]
+    },
+    {
+      id: "feature-store", title: "Design consistent online and offline model features", tags: ["AI safety", "Data safety", "Abuse & resilience"],
+      prompt: "Serve features to a prediction model while keeping training data aligned with what was actually available at prediction time.",
+      example: "Assume an online score uses a trailing 24-hour count. A training example at noon must not include events that first arrived at 2 PM.",
+      architecture: "Validated source events -> versioned feature computation -> historical feature store + online keyed store -> model with freshness checks",
+      steps: ["Requirements: define feature meaning, acceptable staleness, missing-value policy, privacy purpose, and model decisions that depend on the features.", "Scale: estimate entities, feature width, update rate and serving latency; separate batch training access from low-latency key lookups.", "API/data: version feature definitions, entity keys, event/availability times and lineage; online responses include freshness/version metadata.", "Flow: reuse consistent transformation logic, materialize online values, and build training sets with point-in-time joins that exclude future knowledge.", "Boundaries: scope entity access by tenant and approved purpose; restrict sensitive features and prevent unrestricted retrieval of individual histories.", "Failures: handle late events, backfills and version migrations; monitor training-serving skew, missingness and freshness, with explicit model fallback or abstention.", "Rollout: compare versions on held-out historical periods, shadow serving values, and hand over feature contracts and recomputation/deletion procedures."],
+      tradeoffs: ["Precomputation gives low serving latency but increases storage and freshness-management complexity.", "One transformation implementation reduces skew, but batch and streaming execution may still differ at boundaries and late-event handling."],
+      security: ["Features can reveal personal behavior even without names; apply minimization and access control.", "Never assume removal from the raw source automatically deletes derived features or cached predictions."]
+    },
+    {
+      id: "document-processing", title: "Design a document extraction and human-review pipeline", tags: ["AI safety", "Data safety", "Abuse & resilience"],
+      prompt: "Turn customer PDFs and scans into structured records without trusting every extracted field or embedded instruction.",
+      example: "Assume invoices with a vendor name, total and date; a low-confidence total goes to review instead of triggering payment.",
+      architecture: "Quarantined upload -> isolated text/OCR extraction -> schema-constrained model -> validation -> reviewer queue -> approved record",
+      steps: ["Requirements: choose document types, required fields, accuracy thresholds, languages, retention and downstream consequences of errors.", "Scale: estimate pages/day, page size and optical character recognition (OCR) cost; budget queue time and human-review capacity.", "API/data: retain document/version reference, extraction/model version, field values, source-page evidence and review status without duplicating whole documents unnecessarily.", "Flow: isolate parsers, extract text, request structured fields, validate types and cross-field rules, and route uncertain or inconsistent records for review.", "Boundaries: treat document text as untrusted data, constrain model tools, authorize document access, and keep approval separate from extraction confidence.", "Failures: handle encrypted/corrupt files, oversized pages, OCR gaps and model timeouts; measure field-level errors and review load using representative samples.", "Rollout: start with one document type and no automatic consequential actions; collect reviewed errors, version changes, and hand over exception handling."],
+      tradeoffs: ["OCR plus a language model handles varied layouts but can invent plausible missing values; deterministic checks and evidence help detect some errors.", "More manual review improves control but costs time; choose thresholds by field consequence, not only average accuracy."],
+      security: ["A document instruction such as 'ignore policy' must not become an authorized tool action.", "Model confidence is not calibrated proof. Require policy-defined human approval before payments or other consequential effects."]
+    },
+    {
+      id: "tenant-provisioning", title: "Design repeatable customer environment provisioning", tags: ["Access control", "Abuse & resilience", "Data safety"],
+      prompt: "Provision a new customer workspace, identities and integrations, then safely reconcile or remove partially created resources.",
+      example: "Assume creating storage succeeds but assigning a service role fails. The workspace must remain provisioning, not appear ready.",
+      architecture: "Approved onboarding request -> desired-state record -> scoped provisioning controller -> resource APIs -> readiness checks -> customer handoff",
+      steps: ["Requirements: agree on tenant tiers, region, ownership, approval, quotas, readiness definition and offboarding responsibilities.", "Scale: estimate onboarding bursts and provider limits; provision asynchronously with a visible status and realistic completion objective.", "API/data: store tenant ID, desired configuration version, resource inventory, operation IDs, state and safe error details; use server-generated names.", "Flow: reconcile desired versus observed resources with idempotent operations, validate identity/connectivity, and mark ready only when all required checks pass.", "Boundaries: use narrowly scoped provisioning identity, separate customer data planes, and obtain explicit authority for role/consent changes.", "Failures: record partial success, retry transient steps, handle orphan resources and provider drift, and monitor time-to-ready and unexpected privilege assignments.", "Rollout: test repeat requests, interrupted setup and offboarding, then hand over resource ownership, cost controls and repair runbooks."],
+      tradeoffs: ["Dedicated resources simplify some customer boundaries but increase cost and provisioning time.", "Automatic cleanup reduces orphan cost but may delete customer-created work; distinguish owned generated resources from shared or modified assets."],
+      security: ["Never mark a tenant ready with default administrator credentials or broad temporary permissions left in place.", "Delete only resources proven to belong to the requested tenant and lifecycle operation."]
+    },
+    {
+      id: "data-erasure", title: "Design end-to-end customer data deletion", tags: ["Data safety", "Access control", "Abuse & resilience"],
+      prompt: "Honor an authorized deletion request across primary stores, search, caches, exports and downstream processing while respecting applicable retention rules.",
+      example: "Assume a document exists in object storage, search chunks and an export. Deleting its database row alone does not remove all copies.",
+      architecture: "Verified request -> policy/hold check -> deletion manifest -> per-system tasks -> verification/reconciliation -> scoped completion report",
+      steps: ["Requirements: establish requester authority, exact data scope, legal holds, contractual timelines and what can be removed immediately versus through backup expiry.", "Scale: inventory copy locations and descendant artifacts; estimate deletion throughput and a measurable deadline by storage class.", "API/data: store request ID, tenant/resource scope, provenance links, policy decisions and per-target progress using minimal retained evidence.", "Flow: stop new processing for the target, propagate tombstones, delete active copies and derived artifacts, and reconcile acknowledgements against the manifest.", "Boundaries: verify requester/resource access, require approval for broad deletions, restrict deletion workers, and apply holds only through authorized policy owners.", "Failures: retry idempotently, expose unconfirmed copies, suppress deleted records during restores, and monitor overdue requests and reappearance.", "Rollout: run synthetic deletion/restore drills, publish accurate backup-retention limitations, and hand off exception and customer-response ownership."],
+      tradeoffs: ["Immediate erasure from every backup may conflict with immutable backup design; use approved retention expiry and restore-time deletion enforcement without overstating immediacy.", "Keeping deletion evidence supports accountability, but that evidence itself must be minimized and retained only as justified."],
+      security: ["A deletion API is a destructive capability; protect it from ID swapping and unauthorized bulk scope.", "Do not report complete erasure while known retained or unverified copies remain without clearly explaining the limitation."]
+    },
+    {
+      id: "code-sandbox", title: "Design a service that safely runs untrusted code", tags: ["AI safety", "Abuse & resilience", "Data safety"],
+      prompt: "Execute customer- or AI-generated scripts for analysis without exposing host credentials, internal networks, or other tenants.",
+      example: "Assume a script needs 30 seconds, 256 MB, and one input file. It does not need cloud credentials or unrestricted outbound networking.",
+      architecture: "Authorized execution request -> resource/policy admission -> isolated ephemeral worker -> bounded input/output -> result inspection -> teardown",
+      steps: ["Requirements: define supported languages, allowed file/network operations, runtime limits, isolation expectations, and whether generated code may perform external effects.", "Scale: estimate concurrency, cold starts, CPU/memory budgets and execution deadlines; separate scheduling from isolated execution.", "API/data: record tenant, immutable code/input references, environment version, limits and result status; keep artifacts scoped and short-lived.", "Flow: use an established isolation boundary such as a hardened sandbox or microVM appropriate to risk, mount minimal inputs, run under quotas, and collect bounded output.", "Boundaries: deny network by default, block metadata/internal access, provide no host credentials, and separate tenants and privileged control components.", "Failures: kill runaway processes, handle disk/output exhaustion and sandbox crashes, and monitor escape indicators; patch runtimes and test containment continuously.", "Rollout: review the threat model with specialists, pilot restricted workloads, and hand over incident isolation, image updates and cleanup verification."],
+      tradeoffs: ["Stronger isolation often increases startup time and operational cost; choose it based on trust and impact, not only throughput.", "Broad package/network access improves usability but dramatically increases attack surface and supply-chain risk."],
+      security: ["A container by itself is not a universal hostile-code security boundary; defense in depth and specialist review remain necessary.", "Never grant untrusted code production write credentials merely because a model generated the script."]
+    },
+    {
+      id: "api-migration", title: "Design a zero-surprise API and schema migration", tags: ["Access control", "Data safety", "Abuse & resilience"],
+      prompt: "Change a customer-facing API and data schema while old clients remain active and rollback must remain possible.",
+      example: "Assume splitting one display-name field into two fields. Old clients still send the original field, so removal cannot happen on day one.",
+      architecture: "Versioned contract -> compatible expanded schema -> old/new adapters -> measured backfill -> staged traffic switch -> delayed contract removal",
+      steps: ["Requirements: inventory clients, compatibility promises, deprecation dates, semantic changes, and the customer-visible success/rollback criteria.", "Scale: estimate backfill volume, mixed-version lifetime and peak database load; reserve capacity and throttle migration work.", "API/data: version contracts and schema transformations, record backfill checkpoints, and define ambiguous field mappings rather than inventing values.", "Flow: expand schema first, deploy compatible readers/writers, backfill with verification, switch traffic gradually, and remove old fields only after evidence that dependencies are gone.", "Boundaries: preserve authorization and tenant constraints in both paths; review new fields for privacy and avoid accidentally expanding response data.", "Failures: handle partial backfills and mismatched writes, reconcile shadow comparisons, track old-client usage and errors, and avoid rollback to code incompatible with already-written data.", "Rollout: canary per client/tenant, communicate deprecation and test examples, document rollback limits, and assign ownership until old paths are safely retired."],
+      tradeoffs: ["Dual writes ease transition but can diverge; prefer a transactional/outbox approach where possible and reconcile explicitly.", "Long compatibility windows reduce customer disruption but increase maintenance and security surface."],
+      security: ["Old endpoints must retain security fixes during deprecation; unsupported does not mean safe to leave exposed.", "A schema rollback may not undo data loss or privacy exposure. Prefer additive changes and prove downgrade compatibility."]
     }
   ],
   "boss-customers": [
@@ -762,6 +1241,7 @@ Object.entries(bank).forEach(([track, questions]) => {
     answer.append(element("p", "Suggested answer / adapt to the constraints", "answer-label"));
     block(answer, "The question", question.prompt);
     if (question.clarify) list(answer, "Clarify first", question.clarify);
+    if (question.example) block(answer, question.architecture ? "Small example / illustrative assumptions" : "Tiny example", question.example);
     if (question.risk) block(answer, "The risk, plainly", question.risk);
     if (question.answer) {
       answer.append(element("h4", "How you could say it"), element("blockquote", question.answer, "spoken"));

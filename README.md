@@ -6,7 +6,7 @@ A personal learning and project hub about using Copilot to explore ideas, apply 
 
 ## First project
 
-[Forward Deployed Engineer in Security](https://sayedsaadmsft.github.io/fde-security.html): 46 practice questions covering coding, system design, and customer conversations, with security guidance throughout. Independent practice material, not actual interview questions.
+[Forward Deployed Engineer in Security](https://sayedsaadmsft.github.io/fde-security.html): 96 curated practice questions (43 coding, 37 system design, 16 customer conversations), with security guidance throughout. New algorithm answers include small examples and defined complexity terms; design answers include illustrative assumptions and ordered approaches. Independent role-relevant practice, not actual interview questions, frequency rankings, or guaranteed coverage.
 
 ## Files and hosting
 
